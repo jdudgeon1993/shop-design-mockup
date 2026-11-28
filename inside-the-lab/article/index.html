@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="/Assets/site-gate.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/Assets/dl-theme.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap">
+    <link rel="stylesheet" href="/Assets/dl-header.css">
+    <title>Inside the Lab - Design Lab</title>
+    <meta name="description" content="Articles from the Design Lab team on planning, choosing and caring for your cabinetry.">
+    <link rel="canonical" href="https://shopdesignlab.com/inside-the-lab/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Design Lab">
+    <meta property="og:title" content="Inside the Lab | Design Lab">
+    <meta property="og:description" content="Articles from the Design Lab team on planning, choosing and caring for your cabinetry.">
+    <meta property="og:url" content="https://shopdesignlab.com/inside-the-lab/">
+    <meta property="og:image" content="https://shopdesignlab.com/Assets/Images/hero-section-i1.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#2b211b">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/Assets/Logos/apple-touch-icon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/Assets/lab.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/Assets/dl-core.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { margin: 0; font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--text); }
+        img { max-width: 100%; display: block; }
+    </style>
+    <!-- One Inside the Lab article: /inside-the-lab/article/?a=<web address set in PRO>. The words were cleaned in PRO
+         and are cleaned again here (lab-clean.js) before they're shown. Title, description and sharing tags are set
+         from the article once it loads. -->
+</head>
+<body>
+    <script src="/Assets/dl-header.js"></script>
+<main id="main" class="lab">
+    <article class="lab-art" id="lab-art" aria-live="polite"><p class="lab-loading">Loading the article…</p></article>
+    <section class="lab-in lab-more" id="lab-more" hidden></section>
+</main>
+    <script src="/Assets/dl-footer.js"></script>
+<script type="module">
+import { article, articles, card, media, esc, day } from '/Assets/lab-data.js';
+import { clean, ctaFor } from '/Assets/lab-clean.js';
+const box = document.getElementById('lab-art'), more = document.getElementById('lab-more');
+const slug = new URLSearchParams(location.search).get('a') || '';
+const meta = (sel, attr, val) => { let m = document.head.querySelector(sel); if (!m) { m = document.createElement(sel.startsWith('link') ? 'link' : 'meta'); const k = sel.match(/\[(\w+(?::\w+)?)="([^"]+)"\]/); if (k) m.setAttribute(k[1], k[2]); document.head.appendChild(m) } m.setAttribute(attr, val) };
+
+let a = null;
+try { if (slug) a = await article(slug); } catch (e) { console.warn('Inside the Lab:', e); }
+if (!a) {
+    document.title = 'Article not found - Design Lab';
+    box.innerHTML = `<div class="lab-missing"><p class="kicker">Inside the Lab</p><h1>That article isn’t here.</h1>
+        <p class="lead" style="margin-inline:auto">It may have moved or been taken down.</p><p style="margin-top:24px"><a href="/inside-the-lab/">See all articles</a></p></div>`;
+} else {
+    const url = 'https://shopdesignlab.com/inside-the-lab/article/?a=' + encodeURIComponent(a.slug);
+    const title = a.seo_title || a.title, desc = a.seo_description || a.summary || '', img = media(a.cover_path), face = media(a.author_photo_path);
+    document.title = title + ' - Inside the Lab - Design Lab';
+    meta('meta[name="description"]', 'content', desc);
+    meta('link[rel="canonical"]', 'href', url);
+    meta('meta[property="og:title"]', 'content', title);
+    meta('meta[property="og:description"]', 'content', desc);
+    meta('meta[property="og:url"]', 'content', url);
+    if (img) meta('meta[property="og:image"]', 'content', img);
+    const ld = document.createElement('script'); ld.type = 'application/ld+json';
+    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: desc, image: img ? [img] : undefined,
+        datePublished: a.publish_at, dateModified: a.updated_at, author: a.author_name ? { '@type': 'Person', name: a.author_name, jobTitle: a.author_title || undefined } : { '@type': 'Organization', name: 'Design Lab' },
+        publisher: { '@type': 'Organization', name: 'Design Lab', logo: { '@type': 'ImageObject', url: 'https://shopdesignlab.com/Assets/Logos/apple-touch-icon.png' } }, mainEntityOfPage: url }).replace(/</g, '\\u003c');
+    document.head.appendChild(ld);
+
+    const cta = ctaFor(a), enc = encodeURIComponent;
+    box.innerHTML = `<a class="lab-back" href="/inside-the-lab/">‹ Inside the Lab</a>
+        <p class="kicker">${a.category ? `<a href="/inside-the-lab/?topic=${enc(a.category_id)}">${esc(a.category)}</a>` : 'Inside the Lab'}</p>
+        <h1>${esc(a.title)}</h1>
+        ${a.summary ? `<p class="lab-dek">${esc(a.summary)}</p>` : ''}
+        <div class="lab-byline">${face ? `<img src="${esc(face)}" alt="">` : ''}<span><span>${a.author_name ? `<b>${esc(a.author_name)}</b>${a.author_title ? ', ' + esc(a.author_title) : ''}` : '<b>Design Lab</b>'}</span>
+            <small><time datetime="${esc(a.publish_at)}">${day(a.publish_at)}</time> · ${a.reading_minutes || 1} min read</small></span></div>
+        ${img ? `<img class="lab-cover" src="${esc(img)}" alt="${esc(a.cover_alt || '')}">` : ''}
+        <div class="lab-prose">${clean(a.body_html)}</div>
+        <div class="lab-share" aria-label="Share this article"><b>Share</b>
+            <button type="button" id="lab-copy">Copy link</button>
+            <a href="mailto:?subject=${enc(a.title)}&body=${enc(a.title + '\n' + url)}">Email</a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=${enc(url)}" target="_blank" rel="noopener noreferrer">Facebook</a>
+            <a href="https://pinterest.com/pin/create/button/?url=${enc(url)}${img ? '&media=' + enc(img) : ''}&description=${enc(a.title)}" target="_blank" rel="noopener noreferrer">Pinterest</a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
+        ${cta ? `<aside class="lab-cta" aria-label="What to do next"><h2>${esc(cta.title)}</h2>${cta.text ? `<p>${esc(cta.text)}</p>` : ''}<a href="${esc(cta.href)}">${esc(cta.label)}</a></aside>` : ''}`;
+    const copy = document.getElementById('lab-copy');
+    copy.onclick = async () => {
+        if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: a.title, url }); return } catch (e) { if (e.name === 'AbortError') return } }
+        try { await navigator.clipboard.writeText(url); copy.textContent = 'Link copied' } catch (e) { copy.textContent = url }
+        setTimeout(() => { copy.textContent = 'Copy link' }, 2500);
+    };
+    /* keep reading: the same topic first, then the newest */
+    try {
+        const others = (await articles()).filter(x => x.slug !== a.slug);
+        const pick = [...others.filter(x => a.category_id && x.category_id === a.category_id), ...others.filter(x => !a.category_id || x.category_id !== a.category_id)].slice(0, 3);
+        if (pick.length) { more.innerHTML = `<h2>Keep reading</h2><div class="lab-grid">${pick.map(x => card(x)).join('')}</div>`; more.hidden = false }
+    } catch (e) { }
+}
+</script>
+</body>
+</html>
