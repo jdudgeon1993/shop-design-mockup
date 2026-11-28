@@ -19,43 +19,55 @@
     <meta name="theme-color" content="#2b211b">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/Assets/Logos/apple-touch-icon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/Assets/lab.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/Assets/dl-core.js"></script>
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         html, body { margin: 0; font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--text); }
         img { max-width: 100%; display: block; }
-        .pg { --gold-ink: var(--gold); }
-        .pg-in { max-width: 1200px; margin: 0 auto; padding: 0 max(16px, 4%); }
-        .kicker { font-size: 12px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; margin: 0 0 12px; color: var(--gold); }
-        .pg h1, .pg h2 { font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; line-height: 1.06; margin: 0; text-wrap: balance; }
-        .pg h1 { font-size: clamp(36px, 5vw, 60px); }
-        .pg h2 { font-size: clamp(26px, 3.2vw, 38px); }
-        .lead { font-size: 17px; line-height: 1.65; color: rgba(var(--ink), .78); max-width: 56ch; margin: 16px 0 0; }
-        .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 13px 24px; border-radius: 999px; font: 700 12px 'Montserrat', sans-serif; letter-spacing: 1.2px; text-transform: uppercase; text-decoration: none; background: var(--gold); color: var(--on-gold); border: 1px solid var(--gold); transition: transform .2s; }
-        .btn:hover { transform: scale(1.04); }
-        .btn.ghost { background: transparent; color: var(--gold); }
-        .btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-        .pg a:focus-visible, .pg button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-        .soon { display: inline-block; margin-top: 22px; padding: 6px 14px; border: 1px solid rgba(var(--ink), .25); border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(var(--ink), .7); }
-        .l-hero { padding-block: 96px 80px; }
-        .l-note { margin-top: 40px; padding-top: 28px; border-top: 1px solid rgba(var(--ink), .14); font-size: 15px; line-height: 1.6; color: rgba(var(--ink), .75); max-width: 60ch; }
-        .l-note a { color: var(--gold); font-weight: 700; }
     </style>
+    <!-- Inside the Lab (11/28): Design Lab's blog. Articles are written and published in Design Lab PRO (Business →
+         Inside the Lab) and show here as soon as they're live: nothing to deploy. ?topic=<id> opens on one topic. -->
 </head>
 <body>
     <script src="/Assets/dl-header.js"></script>
-<main id="main" class="pg">
-    <section class="l-hero">
-        <div class="pg-in">
+<main id="main" class="lab">
+    <section class="lab-hero">
+        <div class="lab-in">
             <p class="kicker">Inside the Lab</p>
             <h1>Know-how from the Lab.</h1>
             <p class="lead">Straight talk from over 100 years of collective industry experience: how to plan a kitchen, choose a door style and finish, measure your space, and care for your cabinets for years to come.</p>
-            <span class="soon">First articles coming soon</span>
-            <p class="l-note">In the meantime, our <a href="/resources/">Resource Library</a> has the Field Guides and Lab Books, or <a href="/connect/?topic=designer">talk to a designer</a> about your project.</p>
         </div>
     </section>
+    <section class="lab-in" id="lab-list" aria-live="polite"><p class="lab-loading">Loading articles…</p></section>
 </main>
     <script src="/Assets/dl-footer.js"></script>
-
+<script type="module">
+import { articles, card, esc } from '/Assets/lab-data.js';
+const box = document.getElementById('lab-list');
+const soon = `<div class="lab-empty"><span class="lab-soon">First articles coming soon</span>
+    <p class="lab-note">In the meantime, our <a href="/resources/">Resource Library</a> has the Field Guides and Lab Books, or <a href="/connect/?topic=designer">talk to a designer</a> about your project.</p></div>`;
+let all = [], topic = new URLSearchParams(location.search).get('topic') || '';
+function draw() {
+    if (!all.length) { box.innerHTML = soon; return; }
+    const topics = [...new Map(all.filter(a => a.category_id).map(a => [a.category_id, a.category])).entries()];
+    if (topic && !topics.some(t => t[0] === topic)) topic = '';
+    const shown = topic ? all.filter(a => a.category_id === topic) : all;
+    const lead = topic ? null : (shown.find(a => a.featured) || shown[0]);
+    const rest = shown.filter(a => a !== lead);
+    box.innerHTML = (topics.length > 1 ? `<div class="lab-topics" role="group" aria-label="Topics">
+        <button type="button" data-t="" aria-pressed="${!topic}">All</button>${topics.map(([id, label]) => `<button type="button" data-t="${esc(id)}" aria-pressed="${topic === id}">${esc(label)}</button>`).join('')}</div>` : '')
+        + (lead ? card(lead, true) : '') + (rest.length ? `<div class="lab-grid">${rest.map(a => card(a)).join('')}</div>` : '<div class="lab-grid"></div>');
+    box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+        topic = b.dataset.t; const u = new URL(location.href);
+        topic ? u.searchParams.set('topic', topic) : u.searchParams.delete('topic'); history.replaceState(null, '', u);
+        draw(); box.querySelector(`[data-t="${CSS.escape(topic)}"]`)?.focus();
+    });
+}
+try { all = await articles(); } catch (e) { console.warn('Inside the Lab:', e); }
+draw();
+</script>
 </body>
 </html>
