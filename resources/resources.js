@@ -26,6 +26,10 @@ window.DL_RESOURCES = {
           ] }
     ],
     items: [
+        { slug: 'american-series', kind: 'pdf', category: 'field-guides', no: '03', title: 'The American Series',
+          blurb: 'Structure | 3 framed Shaker cabinetry in a curated palette of painted finishes: kitchens, baths, bars and laundry rooms, with 1–3 week lead times.',
+          pages: 10, w: 1545, h: 1999, text: true, sizes: true, share: 'american-series', audience: ['homeowners', 'pros'],
+          tags: ['kitchen', 'bathroom', 'bar', 'laundry', 'shaker', 'painted', 'framed', 'structure 3', 'american'], featured: true },
         { slug: 'dream-book', kind: 'pdf', category: 'field-guides', no: '02', title: 'The Dream Book',
           blurb: 'Kitchens, baths, wet bars, closets and garages: finished spaces in every line we offer, to spark your own.',
           pages: 18, w: 1600, h: 1200, text: true, sizes: true, share: 'dream-book', audience: ['homeowners', 'pros'],
