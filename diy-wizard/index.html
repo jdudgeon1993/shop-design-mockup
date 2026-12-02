@@ -110,7 +110,7 @@
         .style-art svg { height: 150px; width: auto; }
         .style-art.is-drawing { background: linear-gradient(135deg, var(--surface-2), var(--surface)); }
 
-        /* ---------- Structure | 3 ---------- */
+        /* ---------- STRUCTURE|3 ---------- */
         .s3 { display: grid; grid-template-columns: 1fr; margin-bottom: 30px; border: 1px solid var(--gold); border-radius: 16px; overflow: hidden;
               background: radial-gradient(120% 140% at 100% 0%, rgba(var(--gold-rgb),0.14), rgba(var(--gold-rgb),0) 55%), var(--sunk); }
         @media (min-width: 860px) { .s3 { grid-template-columns: 1.05fr 1fr; } }
@@ -378,7 +378,7 @@
 
         <section class="step" id="step-mfr" hidden aria-label="Choose your manufacturer">
             <p class="resume" id="mfr-resume" hidden>Pick up where you left off: <a href="#" id="mfr-resume-link"></a></p>
-            <!-- Structure | 3: Design Lab's own line. Featured above the partner lines. -->
+            <!-- STRUCTURE|3: Design Lab's own line. Featured above the partner lines. -->
             <article class="s3" aria-labelledby="s3-name">
                 <div class="s3-photos" aria-hidden="true">
                     <span class="s3-slide is-active" style="background-image:url('/Assets/Images/structure3/walk-in-island.webp')"></span>
@@ -398,7 +398,7 @@
                         <li><b>Lifetime</b> product</li>
                     </ul>
                     <p class="s3-next" id="s3-next">European frameless cabinets in slab, shaker and lacquer, plus a modular closet system.</p>
-                    <button class="btn-primary s3-shop" type="button" id="s3-shop" disabled>Shop Structure | 3 &rarr;</button>
+                    <button class="btn-primary s3-shop" type="button" id="s3-shop" disabled>Shop STRUCTURE|3 &rarr;</button>
                     <a class="s3-link" href="/resources/view/?doc=closet-structure">Flip through the Closets Field Guide &rarr;</a>
                 </div>
             </article>
@@ -604,7 +604,7 @@
                         ['2-door-6-drawer-vanity-base-cabinet', 'Doors + drawers'], ['vanity-drawer-base-cabinet', 'Drawers only']] },
             { key: 'medicine', name: 'Medicine Cabinets', image: 'single-door-medicine-cabinet',
               members: [['single-door-medicine-cabinet', '1 door'], ['double-door-medicine-cabinet', '2 doors']] },
-            // Structure | 3 (frameless kitchen & bath)
+            // STRUCTURE|3 (frameless kitchen & bath)
             { key: 's3-wall', name: 'Wall Cabinets', image: 's3-wall-2-door',
               hint: { height: '8′ ceilings? Most kitchens use 30″. 9′ ceilings: 36″ or 39″.' },
               members: [['s3-wall-1-door', '1 door'], ['s3-wall-2-door', '2 doors']] },
@@ -894,7 +894,7 @@
         function cardImage(g) {
             var path = cardPhoto(g);
             var fallback = '';
-            // No photo yet (new lines like Structure | 3): draw the cabinet in the chosen finish.
+            // No photo yet (new lines like STRUCTURE|3): draw the cabinet in the chosen finish.
             var p0 = !path && g.products.filter(function (p) { return p.kind === 'cabinet' && Number(p.width) > 0; })
                 .sort(function (a, b) { return Math.abs(Number(a.width) - 30) - Math.abs(Number(b.width) - 30); })[0];
             if (p0) {
@@ -1457,7 +1457,7 @@
         }
 
         var STEP_TEXT = {
-            mfr: ['Step 1 of 4', 'Choose your manufacturer', 'Start with our own Structure | 3 line, or shop the partner lines we trust.'],
+            mfr: ['Step 1 of 4', 'Choose your manufacturer', 'Start with our own STRUCTURE|3 line, or shop the partner lines we trust.'],
             style: ['Step 2 of 4', 'Choose your door style & finish', 'This sets the look of every cabinet you’ll see next. You can change it anytime.'],
             shop: ['Step 3 of 4', 'Every cabinet, your way.', '']
         };
@@ -1510,7 +1510,7 @@
             if (how) window.scrollTo(0, 0);
         }
 
-        // Structure | 3 is Design Lab's own brand: it gets the featured card, never a partner tile.
+        // STRUCTURE|3 is Design Lab's own brand: it gets the featured card, never a partner tile.
         function s3Vendor() { return data.vendors.filter(function (v) { return v.code === 'S3'; })[0] || null; }
         function renderMfr() {
             var s3 = s3Vendor(), s3Btn = document.getElementById('s3-shop');
@@ -1656,7 +1656,7 @@
             DL.kitchen.render(document.getElementById('kitchen-strip'), { space: state.space === 'Bath' ? 'Bath' : 'Kitchen' });
         }
         DL.cart.onChange(paintKitchen);
-        // Structure | 3: rotate the closet photos.
+        // STRUCTURE|3: rotate the closet photos.
         (function () {
             var slides = document.querySelectorAll('.s3-slide'), i = 0;
             if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
