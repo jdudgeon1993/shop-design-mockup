@@ -21,7 +21,7 @@
         :root { --border: rgba(var(--ink),0.15); --muted: rgba(var(--ink),.72); }
         *, *::before, *::after { box-sizing: border-box; }
         html, body { margin: 0; min-height: 100%; font-family: var(--font-body); background: var(--bg); color: var(--text); }
-        .viewer { max-width: 1400px; margin: 0 auto; padding: 22px 4% 40px; display: flex; flex-direction: column; gap: 18px; }
+        .viewer { max-width: 1800px; margin: 0 auto; padding: 18px 2% 40px; display: flex; flex-direction: column; gap: 18px; }
         .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
         .back { color: var(--gold); text-decoration: none; font-size: 14px; font-weight: 600; }
         .back:hover { text-decoration: underline; }
@@ -51,7 +51,13 @@
         .pagetext { max-width: 760px; margin: 0 auto; color: var(--muted); font-size: 15px; line-height: 1.6; }
         .pagetext summary { cursor: pointer; font-weight: 600; color: var(--gold); min-height: 44px; display: flex; align-items: center; justify-content: center; }
         .pagetext p { margin: 6px 0 0; color: var(--text); }
-        @media (max-width: 640px) { .tools .label { display: none; } .btn { padding: 0 12px; } }
+        @media (max-width: 640px) { .tools { flex-wrap: wrap; gap: 6px; } .tools .label { display: none; } .btn { padding: 0 12px; } .count { min-width: 0; flex: 1; } }
+        /* Full screen: the viewer covers everything (site header too); just the book and the button bar */
+        body.fs { overflow: hidden; }
+        body.fs .viewer { position: fixed; inset: 0; z-index: 5000; max-width: none; padding: 10px 12px; gap: 8px; background: var(--bg); }
+        body.fs .back, body.fs .hint, body.fs .pagetext, body.fs .title small { display: none !important; }
+        body.fs .title h1 { font-size: 18px; }
+        body.fs .stage { flex: 1; min-height: 0; }
         [hidden] { display: none !important; }
     </style>
 </head>
@@ -65,6 +71,7 @@
                 <button class="btn" id="prev" type="button" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
                 <span class="count" id="count" aria-live="polite"></span>
                 <button class="btn" id="next" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+                <button class="btn" id="fullscreen" type="button" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="label">Full screen</span></button>
                 <a class="btn" id="zoom" href="#" target="_blank" rel="noopener" aria-label="Open this page full size"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg><span class="label">Zoom</span></a>
                 <button class="btn" id="share" type="button" hidden aria-label="Share this guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="label">Share</span></button>
                 <a class="btn" id="download" href="#" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="label">PDF</span></a>
@@ -115,38 +122,48 @@
             return;
         }
 
-        // Size the book to the screen: a two-page spread when there's room, one page on phones.
+        // Size the book to the screen: a two-page spread when there's room, one page on phones. Built by build() so the
+        // Full screen button and a window resize can lay it out again, keeping the page you're on.
         var wide = d.w > d.h;                       // fold-out sheets: always one page at a time
-        var stage = document.querySelector('.stage');
-        // the screen's own width (the stage can measure wider before the header settles or a scrollbar appears), less the page margins
-        var maxW = Math.floor(Math.min(stage.clientWidth, window.innerWidth * 0.92) - 16), maxH = Math.max(320, window.innerHeight - 300);
-        var spread = !wide && maxW >= 900;
-        var pageH = Math.min(maxH, (spread ? maxW / 2 : maxW) * d.h / d.w);
-        var pageW = Math.round(pageH * d.w / d.h); pageH = Math.round(pageH);
-        var book = document.getElementById('book');
-        book.style.width = (spread ? pageW * 2 : pageW) + 'px';
-
-        var flip = new St.PageFlip(book, {
-            width: pageW, height: pageH, size: 'fixed',
-            showCover: true, usePortrait: !spread, autoSize: false,
-            maxShadowOpacity: 0.45, mobileScrollSupport: false, flippingTime: 700
-        });
-        // Real <img> pages (HTML mode) so the browser draws them at the screen's true sharpness; the canvas mode
-        // painted at 1x and went blurry on phones. Books with two sizes (sizes: true) let each screen pick.
-        var dpr = window.devicePixelRatio || 1;
-        var pages = urls.map(function (u, n) {
-            var el = document.createElement('div'); el.className = 'page';
-            var im = document.createElement('img'); im.alt = 'Page ' + (n + 1); im.decoding = 'async'; if (n > 2) im.loading = 'lazy';
-            if (d.sizes) { im.srcset = u.replace('.webp', '-s.webp') + ' 1100w, ' + u + ' 2200w'; im.sizes = pageW + 'px'; }
-            im.src = d.sizes && pageW * dpr <= 1100 ? u.replace('.webp', '-s.webp') : u;
-            el.appendChild(im); book.appendChild(el); return el;
-        });
-        flip.loadFromHTML(pages);
+        var stage = document.querySelector('.stage'), plainEl = document.getElementById('plain');
+        var flip = null, spread = false, dpr = window.devicePixelRatio || 1;
+        function build(start) {
+            if (flip) { try { flip.destroy(); } catch (e) {} flip = null; }
+            var old = document.getElementById('book'); if (old) old.remove();
+            var book = document.createElement('div'); book.id = 'book'; stage.insertBefore(book, plainEl);
+            var fs = document.body.classList.contains('fs');
+            // the screen's own width (the stage can measure wider before the header settles or a scrollbar appears), less the margins;
+            // the page gets nearly the whole window height (full screen: all of it but the button bar)
+            var maxW = fs ? window.innerWidth - 24 : Math.floor(Math.min(stage.clientWidth, window.innerWidth * 0.96) - 16);
+            var maxH = fs ? window.innerHeight - 76 : Math.max(320, window.innerHeight - 150);
+            spread = !wide && maxW >= 900;
+            var pageH = Math.min(maxH, (spread ? maxW / 2 : maxW) * d.h / d.w);
+            var pageW = Math.round(pageH * d.w / d.h); pageH = Math.round(pageH);
+            book.style.width = (spread ? pageW * 2 : pageW) + 'px';
+            flip = new St.PageFlip(book, {
+                width: pageW, height: pageH, size: 'fixed', startPage: start || 0,
+                showCover: true, usePortrait: !spread, autoSize: false,
+                maxShadowOpacity: 0.45, mobileScrollSupport: false, flippingTime: 700
+            });
+            // Real <img> pages (HTML mode) so the browser draws them at the screen's true sharpness; the canvas mode
+            // painted at 1x and went blurry on phones. Books with two sizes (sizes: true) let each screen pick.
+            var pages = urls.map(function (u, n) {
+                var el = document.createElement('div'); el.className = 'page';
+                var im = document.createElement('img'); im.alt = 'Page ' + (n + 1); im.decoding = 'async'; if (Math.abs(n - (start || 0)) > 2) im.loading = 'lazy';
+                if (d.sizes) { im.srcset = u.replace('.webp', '-s.webp') + ' 1100w, ' + u + ' 2200w'; im.sizes = pageW + 'px'; }
+                im.src = d.sizes && pageW * dpr <= 1100 ? u.replace('.webp', '-s.webp') : u;
+                el.appendChild(im); book.appendChild(el); return el;
+            });
+            flip.loadFromHTML(pages);
+            flip.on('flip', paint); flip.on('changeOrientation', paint); flip.on('init', paint);
+            setTimeout(paint, 300);
+        }
 
         // Each page's words (when the item has them): under the book for anyone, and read out to screen readers as pages turn.
         var texts = null, ptext = document.getElementById('ptext');
         if (d.text) fetch(R.dir(d.slug) + 'text.json').then(function (r) { return r.json(); }).then(function (t) { texts = t; document.getElementById('pagetext').hidden = false; paint(); }).catch(function () {});
         function paint() {
+            if (!flip) return;
             var i = flip.getCurrentPageIndex(), n = flip.getPageCount();
             if (texts) { var two = flip.getOrientation && flip.getOrientation() === 'landscape' && i > 0 && i < n - 1; ptext.textContent = 'Page ' + (i + 1) + ': ' + (texts[i] || '') + (two && texts[i + 1] ? '  Page ' + (i + 2) + ': ' + texts[i + 1] : ''); }
             var shown = flip.getOrientation && flip.getOrientation() === 'landscape' && i > 0 && i < n - 1 ? (i + 1) + '–' + Math.min(n, i + 2) : String(i + 1);
@@ -154,19 +171,41 @@
             document.getElementById('zoom').href = urls[i];
             prev.disabled = i <= 0; next.disabled = i >= n - (spread && n % 2 === 0 ? 2 : 1);
         }
-        flip.on('flip', paint); flip.on('changeOrientation', paint); flip.on('init', paint);
-        setTimeout(paint, 300);
+        build(0);
         prev.addEventListener('click', function () { flip.flipPrev(); });
         next.addEventListener('click', function () { flip.flipNext(); });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'ArrowRight') flip.flipNext();
             else if (e.key === 'ArrowLeft') flip.flipPrev();
+            else if (e.key === 'Escape' && document.body.classList.contains('fs') && !fsEl()) setFs(false);
         });
-        // A big change in window size (rotate a phone) re-lays the book out.
-        var lastW = window.innerWidth;
+        // Lay the book out again (same page) after the window changes size: rotating a phone, full screen on or off.
+        var lastW = window.innerWidth, lastH = window.innerHeight, timer = null;
+        function relayout() { clearTimeout(timer); timer = setTimeout(function () { lastW = window.innerWidth; lastH = window.innerHeight; build(flip ? flip.getCurrentPageIndex() : 0); }, 200); }
         window.addEventListener('resize', function () {
-            if (Math.abs(window.innerWidth - lastW) > 120) { lastW = window.innerWidth; location.reload(); }
+            // phones hide/show their address bar while scrolling (small height changes): ignore those
+            if (Math.abs(window.innerWidth - lastW) > 60 || (document.body.classList.contains('fs') && Math.abs(window.innerHeight - lastH) > 60)) relayout();
         });
+
+        // Full screen: the book fills the whole screen and still flips. Uses the browser's real full screen where it can
+        // (computers, Android, iPad); iPhones don't allow that for pages, so there it fills the window instead.
+        var fsBtn = document.getElementById('fullscreen'), root = document.documentElement;
+        function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
+        function setFs(on) {
+            if (on === document.body.classList.contains('fs')) return;
+            document.body.classList.toggle('fs', on);
+            fsBtn.querySelector('.label').textContent = on ? 'Exit' : 'Full screen';
+            fsBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+            fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            try {
+                if (on && !fsEl()) { var r = root.requestFullscreen ? root.requestFullscreen() : (root.webkitRequestFullscreen && root.webkitRequestFullscreen()); if (r && r.catch) r.catch(function () {}); }
+                if (!on && fsEl()) { var x = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen && document.webkitExitFullscreen()); if (x && x.catch) x.catch(function () {}); }
+            } catch (e) {}
+            relayout();
+        }
+        fsBtn.addEventListener('click', function () { setFs(!document.body.classList.contains('fs')); });
+        function fsChange() { if (!fsEl() && document.body.classList.contains('fs')) setFs(false); }
+        document.addEventListener('fullscreenchange', fsChange); document.addEventListener('webkitfullscreenchange', fsChange);
     })();
     </script>
     <script src="/Assets/dl-footer.js"></script>
