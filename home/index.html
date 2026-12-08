@@ -22,7 +22,7 @@
     <link rel="apple-touch-icon" href="/Assets/Logos/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="image" href="/Assets/Images/cnc-luxor-espresso.webp">
+    <link rel="preload" as="image" href="/Assets/Images/hero/farmhouse-kitchen.webp">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Libre+Caslon+Display&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -559,15 +559,17 @@
 
     <script>
         (function () {
-            // Hero slideshow: real CNC kitchens first (5 max, 5 s each). pos = which part of
-            // the photo stays in frame when the screen crops it; anchored low so the
-            // cabinets show, not the ceiling.
+            // Hero slideshow: Corbin's picks (12/08), replacing the CNC kitchens. 5 s each.
+            // pos = which part of the photo stays in frame when the screen crops it;
+            // most are tall photos, so on a laptop only a band shows. Anchored on the
+            // cabinets and island, not the ceiling or floor.
             var heroImages = [
-                { src: '/Assets/Images/cnc-luxor-espresso.webp', pos: 'center 62%' },
-                { src: '/Assets/Images/cnc-luxor-white.webp', pos: 'center 60%' },
-                { src: '/Assets/Images/cnc-luxor-smoky-grey.webp', pos: 'center 55%' },
-                { src: '/Assets/Images/cnc-luxor-harvest.webp', pos: 'center 58%' },
-                { src: '/Assets/Images/hero-section-i1.webp', pos: 'center 72%' }
+                { src: '/Assets/Images/hero/farmhouse-kitchen.webp', pos: 'center 58%' },
+                { src: '/Assets/Images/hero/light-oak-kitchen.webp', pos: 'center 52%' },
+                { src: '/Assets/Images/hero/taupe-raised-panel-kitchen.webp', pos: 'center 48%' },
+                { src: '/Assets/Images/hero/charcoal-wet-bar.webp', pos: 'center 52%' },
+                { src: '/Assets/Images/hero/sage-laundry-room.webp', pos: 'center 45%' },
+                { src: '/Assets/Images/hero/walnut-double-vanity.webp', pos: 'center 50%' }
             ];
 
             function paint(slide, img) {
