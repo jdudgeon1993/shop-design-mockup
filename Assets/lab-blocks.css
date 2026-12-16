@@ -1,0 +1,43 @@
+/* Inside the Lab layout blocks (12/16): how the pieces from PRO's Insert menu look on shopdesignlab.com.
+   COPY of design-lab-pro/app/lab/site-blocks.css (keep the two in step). PRO's "See it on the site"
+   preview loads this file on top of the site's own lab.css, so the preview matches before the site copy is merged.
+   Uses the site's theme variables (dl-theme.css): --gold, --ink (r,g,b), --surface, --text. */
+
+/* larger intro paragraph */
+.lab-prose p.lead { font-size: 1.22em; line-height: 1.6; color: rgba(var(--ink), .86); }
+
+/* tip boxes: Tip, Good to know, Key takeaway (the label comes from the box type) */
+.lab-prose aside.lab-box { margin: 1.8em 0; padding: 20px 24px 6px; border-radius: 14px; background: var(--surface); border: 1px solid rgba(var(--ink), .14); border-left: 4px solid var(--gold); }
+.lab-prose aside.lab-box::before { display: block; margin-bottom: 8px; font: 700 12px/1.2 'Montserrat', sans-serif; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); content: 'Tip'; }
+.lab-prose aside.lab-box.note::before { content: 'Good to know'; }
+.lab-prose aside.lab-box.key::before { content: 'Key takeaway'; }
+.lab-prose aside.lab-box.key { background: #2b211b; border-color: #2b211b; color: #f3ede3; }
+.lab-prose aside.lab-box.key::before { color: #d9b56a; }
+.lab-prose aside.lab-box.key a { color: #d9b56a; }
+.lab-prose aside.lab-box p { margin: 0 0 14px; }
+.lab-prose aside.lab-box ul, .lab-prose aside.lab-box ol { margin-bottom: 14px; }
+
+/* a button in the middle of the article */
+.lab-prose p.lab-btnrow { margin: 1.6em 0; }
+.lab-prose a.lab-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 12px 24px; border-radius: 999px; background: var(--gold); color: var(--on-gold, #fbf8f3); font: 700 12px 'Montserrat', sans-serif; letter-spacing: 1.2px; text-transform: uppercase; text-decoration: none; }
+.lab-prose a.lab-btn:hover { filter: brightness(1.08); }
+
+/* picture sizes: normal (the text width), wide (breaks out of the text), small left / small right (words wrap around) */
+.lab-prose figure.wide { margin-inline: calc(min(0px, (760px - 100vw) / 2 + 16px)); }
+@media (min-width: 900px) { .lab-prose figure.wide { margin-inline: -120px; } }
+.lab-prose figure.left, .lab-prose figure.right { width: 44%; margin-top: .3em; margin-bottom: 1em; }
+.lab-prose figure.left { float: left; margin-right: 26px; }
+.lab-prose figure.right { float: right; margin-left: 26px; }
+.lab-prose h2, .lab-prose h3, .lab-prose aside.lab-box, .lab-prose figure.pair, .lab-prose figure.wide, .lab-prose hr { clear: both; }
+.lab-prose::after { content: ''; display: block; clear: both; }
+
+/* two pictures side by side */
+.lab-prose figure.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lab-prose figure.pair img { width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.lab-prose figure.pair figcaption { grid-column: 1 / -1; }
+
+@media (max-width: 600px) {
+  .lab-prose figure.left, .lab-prose figure.right { float: none; width: auto; margin: 1.6em 0; }
+  .lab-prose figure.pair { grid-template-columns: 1fr; }
+  .lab-prose figure.pair img { aspect-ratio: 4 / 3; }
+}
