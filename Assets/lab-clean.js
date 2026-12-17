@@ -7,9 +7,11 @@
 // 12/16 layout blocks: a few named classes survive too (CLASSES below), so PRO's Insert menu can add tip boxes, buttons,
 // picture sizes, two pictures side by side and a larger intro paragraph. Any other class is dropped.
 
-const KEEP = new Set(['P', 'H2', 'H3', 'STRONG', 'EM', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'A', 'IMG', 'FIGURE', 'FIGCAPTION', 'HR', 'BR', 'ASIDE']);
+const KEEP = new Set(['P', 'H2', 'H3', 'STRONG', 'EM', 'MARK', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'A', 'IMG', 'FIGURE', 'FIGCAPTION', 'HR', 'BR', 'ASIDE']);
 /* the only classes that survive, per tag: the layout blocks PRO's Insert menu makes */
-export const CLASSES = { FIGURE: ['wide', 'left', 'right', 'pair'], IMG: ['wide'], ASIDE: ['lab-box', 'tip', 'note', 'key'], P: ['lead', 'lab-btnrow'], A: ['lab-btn'] };
+// 12/16 v3: no more "wide" pictures (every picture stays in the text column); the Style menu adds brand text colours
+// (span.tc-*), a highlight (<mark>), centred lines (.center) and a pull quote (blockquote.pull).
+export const CLASSES = { FIGURE: ['left', 'right', 'pair'], ASIDE: ['lab-box', 'tip', 'note', 'key'], P: ['lead', 'lab-btnrow', 'center'], H2: ['center'], H3: ['center'], A: ['lab-btn'], BLOCKQUOTE: ['pull'], SPAN: ['tc-gold', 'tc-sage', 'tc-clay'] };
 const classesOf = n => ((n.getAttribute && n.getAttribute('class')) || '').split(/\s+/).filter(Boolean);
 function keepClass(n, el, tag) {
   const ok = CLASSES[tag]; if (!ok) return;
@@ -48,6 +50,9 @@ function walk(src, dst, doc, inList) {
     const look = styleSays(n);
     if (tag === 'B' && look.notBold) { walk(n, dst, doc, inList); continue } /* Google Docs wraps everything in a "not bold" <b> */
     if (tag === 'SPAN') {
+      /* a brand colour from PRO's Style menu stays; any other span is unwrapped (its bold or italic kept) */
+      const tc = classesOf(n).find(c => CLASSES.SPAN.includes(c));
+      if (tc) { const sp = doc.createElement('span'); sp.setAttribute('class', tc); dst.appendChild(sp); walk(n, sp, doc, inList); continue }
       if (look.bold || look.italic) {
         let host = dst;
         if (look.bold) { const b = doc.createElement('strong'); host.appendChild(b); host = b }
@@ -78,7 +83,6 @@ function walk(src, dst, doc, inList) {
       const src2 = safeSrc(n.getAttribute('src'));
       if (!src2) continue;
       el.setAttribute('src', src2); el.setAttribute('alt', (n.getAttribute('alt') || '').slice(0, 200)); el.setAttribute('loading', 'lazy');
-      keepClass(n, el, 'IMG');
       dst.appendChild(el); continue;
     }
     keepClass(n, el, tag);
@@ -104,7 +108,7 @@ function tidy(box, doc) {
       p.appendChild(n);
     } else { p = null; if (n.tagName === 'BLOCKQUOTE' || n.tagName === 'ASIDE') tidy(n, doc) }
   }
-  box.querySelectorAll('p,h2,h3,li,strong,em,a,blockquote,figcaption,ul,ol,aside').forEach(n => { if (blank(n)) n.remove() });
+  box.querySelectorAll('p,h2,h3,li,strong,em,mark,span,a,blockquote,figcaption,ul,ol,aside').forEach(n => { if (blank(n)) n.remove() });
   box.querySelectorAll('p,h2,h3,li,figcaption').forEach(n => {
     while (n.lastChild && ((n.lastChild.nodeType === 1 && n.lastChild.tagName === 'BR') || (n.lastChild.nodeType === 3 && !n.lastChild.nodeValue.trim()))) n.lastChild.remove();
     while (n.firstChild && n.firstChild.nodeType === 1 && n.firstChild.tagName === 'BR') n.firstChild.remove();

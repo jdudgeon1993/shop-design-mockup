@@ -1,7 +1,10 @@
 /* Inside the Lab layout blocks (12/16): how the pieces from PRO's Insert menu look on shopdesignlab.com.
    COPY of design-lab-pro/app/lab/site-blocks.css (keep the two in step). PRO's "See it on the site"
    preview loads this file on top of the site's own lab.css, so the preview matches before the site copy is merged.
-   Uses the site's theme variables (dl-theme.css): --gold, --ink (r,g,b), --surface, --text. */
+   Article column: 860px (lab.css .lab-art, 12/16 v3). Uses the site's theme variables (dl-theme.css): --gold, --ink (r,g,b), --surface, --text. */
+
+/* the article column (the same rule is in the site's lab.css; here so PRO's preview matches it) */
+.lab-art { max-width: 860px; }
 
 /* larger intro paragraph */
 .lab-prose p.lead { font-size: 1.22em; line-height: 1.6; color: rgba(var(--ink), .86); }
@@ -22,19 +25,33 @@
 .lab-prose a.lab-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 12px 24px; border-radius: 999px; background: var(--gold); color: var(--on-gold, #fbf8f3); font: 700 12px 'Montserrat', sans-serif; letter-spacing: 1.2px; text-transform: uppercase; text-decoration: none; }
 .lab-prose a.lab-btn:hover { filter: brightness(1.08); }
 
-/* picture sizes: normal (the text width), wide (breaks out of the text), small left / small right (words wrap around) */
-.lab-prose figure.wide { margin-inline: calc(min(0px, (760px - 100vw) / 2 + 16px)); }
-@media (min-width: 900px) { .lab-prose figure.wide { margin-inline: -120px; } }
+/* picture sizes (12/16 v3): every picture stays inside the text column. Text width (normal), small left / small
+   right (words wrap around). "wide" was a break-out size; it now shows at the text width like a normal picture. */
+.lab-prose figure, .lab-prose figure img { max-width: 100%; }
+.lab-prose figure.wide { margin-inline: 0; }
 .lab-prose figure.left, .lab-prose figure.right { width: 44%; margin-top: .3em; margin-bottom: 1em; }
 .lab-prose figure.left { float: left; margin-right: 26px; }
 .lab-prose figure.right { float: right; margin-left: 26px; }
-.lab-prose h2, .lab-prose h3, .lab-prose aside.lab-box, .lab-prose figure.pair, .lab-prose figure.wide, .lab-prose hr { clear: both; }
+.lab-prose h2, .lab-prose h3, .lab-prose aside.lab-box, .lab-prose figure.pair, .lab-prose figure.wide, .lab-prose hr, .lab-prose blockquote.pull { clear: both; }
 .lab-prose::after { content: ''; display: block; clear: both; }
 
 /* two pictures side by side */
 .lab-prose figure.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .lab-prose figure.pair img { width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .lab-prose figure.pair figcaption { grid-column: 1 / -1; }
+
+/* on-brand styling from PRO's Style menu (12/16 v3): a few brand colours, a highlight, centred lines, a pull quote */
+.lab-prose .tc-gold { color: var(--gold); }
+.lab-prose .tc-sage { color: #4a6344; }
+.lab-prose .tc-clay { color: #9a4526; }
+.lab-prose aside.lab-box.key .tc-gold { color: #d9b56a; }
+.lab-prose aside.lab-box.key .tc-sage { color: #b4c9a8; }
+.lab-prose aside.lab-box.key .tc-clay { color: #e9a585; }
+.lab-prose mark { background: rgba(217, 181, 106, .38); color: inherit; padding: 0 .15em; border-radius: 3px; }
+.lab-prose .center { text-align: center; }
+.lab-prose blockquote.pull { border: 0; padding: .4em 0; margin: 1.8em 0; text-align: center; font-size: clamp(26px, 3.2vw, 34px); line-height: 1.3; color: var(--gold); }
+.lab-prose blockquote.pull::before, .lab-prose blockquote.pull::after { content: ''; display: block; width: 64px; height: 2px; margin: 0 auto .7em; background: var(--gold); opacity: .55; }
+.lab-prose blockquote.pull::after { margin: .7em auto 0; }
 
 @media (max-width: 600px) {
   .lab-prose figure.left, .lab-prose figure.right { float: none; width: auto; margin: 1.6em 0; }
