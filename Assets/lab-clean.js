@@ -4,11 +4,21 @@
 // Paste from ChatGPT, Word or Google Docs: their formatting becomes plain headings, bold, italics, lists, quotes, links
 // and pictures; their fonts, colours, sizes and hidden junk are dropped. ChatGPT's "copy" button gives Markdown
 // (# Heading, **bold**, - item): that is turned into the same tags. Same file on both sites; keep them in step.
+// 12/16 layout blocks: a few named classes survive too (CLASSES below), so PRO's Insert menu can add tip boxes, buttons,
+// picture sizes, two pictures side by side and a larger intro paragraph. Any other class is dropped.
 
-const KEEP = new Set(['P', 'H2', 'H3', 'STRONG', 'EM', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'A', 'IMG', 'FIGURE', 'FIGCAPTION', 'HR', 'BR']);
+const KEEP = new Set(['P', 'H2', 'H3', 'STRONG', 'EM', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'A', 'IMG', 'FIGURE', 'FIGCAPTION', 'HR', 'BR', 'ASIDE']);
+/* the only classes that survive, per tag: the layout blocks PRO's Insert menu makes */
+export const CLASSES = { FIGURE: ['wide', 'left', 'right', 'pair'], IMG: ['wide'], ASIDE: ['lab-box', 'tip', 'note', 'key'], P: ['lead', 'lab-btnrow'], A: ['lab-btn'] };
+const classesOf = n => ((n.getAttribute && n.getAttribute('class')) || '').split(/\s+/).filter(Boolean);
+function keepClass(n, el, tag) {
+  const ok = CLASSES[tag]; if (!ok) return;
+  const c = classesOf(n).filter(x => ok.includes(x));
+  if (c.length) el.setAttribute('class', [...new Set(c)].join(' '));
+}
 const RENAME = { B: 'STRONG', I: 'EM', H1: 'H2', H4: 'H3', H5: 'H3', H6: 'H3' };
 const DROP = new Set(['SCRIPT', 'STYLE', 'META', 'LINK', 'TITLE', 'HEAD', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'NOSCRIPT', 'TEMPLATE', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'FORM', 'VIDEO', 'AUDIO', 'CANVAS', 'XML']);
-const BLOCK = new Set(['P', 'H2', 'H3', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'FIGURE', 'HR']);
+const BLOCK = new Set(['P', 'H2', 'H3', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'FIGURE', 'HR', 'ASIDE']);
 const BOXES = new Set(['DIV', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'MAIN', 'ASIDE', 'TABLE', 'TBODY', 'THEAD', 'TR', 'TD', 'TH', 'DL', 'DT', 'DD', 'CENTER']);
 
 /* a link may go to a page on our site, a web address, an email or a phone number; nothing else (no javascript:) */
@@ -48,7 +58,9 @@ function walk(src, dst, doc, inList) {
     }
     tag = RENAME[tag] || tag;
     if (tag === 'P' && inList) { walk(n, dst, doc, inList); dst.appendChild(doc.createElement('br')); continue } /* <li><p>…</p></li> */
-    if (BOXES.has(tag)) {
+    /* a tip box is an <aside class="lab-box tip|note|key">; any other aside is just a box of words */
+    const isTipBox = tag === 'ASIDE' && classesOf(n).includes('lab-box') && !inList;
+    if (BOXES.has(tag) && !isTipBox) {
       const hasBlock = n.querySelector && n.querySelector('p,h1,h2,h3,h4,h5,h6,ul,ol,li,blockquote,div,table,figure,hr,section,article');
       if (hasBlock || inList || ['TD', 'TH', 'DT', 'DD'].includes(tag)) { walk(n, dst, doc, inList); if (!hasBlock && !inList) dst.appendChild(doc.createTextNode(' ')) }
       else { const p = doc.createElement('p'); walk(n, p, doc, false); dst.appendChild(p) }
@@ -66,9 +78,12 @@ function walk(src, dst, doc, inList) {
       const src2 = safeSrc(n.getAttribute('src'));
       if (!src2) continue;
       el.setAttribute('src', src2); el.setAttribute('alt', (n.getAttribute('alt') || '').slice(0, 200)); el.setAttribute('loading', 'lazy');
-      if ((n.getAttribute('class') || '').split(/\s+/).includes('wide')) el.setAttribute('class', 'wide');
+      keepClass(n, el, 'IMG');
       dst.appendChild(el); continue;
     }
+    keepClass(n, el, tag);
+    if (tag === 'ASIDE' && !/\b(tip|note|key)\b/.test(el.getAttribute('class') || '')) el.setAttribute('class', 'lab-box tip');
+    if (tag === 'ASIDE') el.setAttribute('role', 'note'); /* a box in the article, not a page landmark */
     walk(n, el, doc, inList || tag === 'LI' || tag === 'UL' || tag === 'OL');
     dst.appendChild(el);
   }
@@ -87,15 +102,25 @@ function tidy(box, doc) {
       if (n.nodeType === 1 && n.tagName === 'IMG') { p = null; const f = doc.createElement('figure'); box.insertBefore(f, n); f.appendChild(n); continue }
       if (!p) { p = doc.createElement('p'); box.insertBefore(p, n) }
       p.appendChild(n);
-    } else { p = null; if (n.tagName === 'BLOCKQUOTE') tidy(n, doc) }
+    } else { p = null; if (n.tagName === 'BLOCKQUOTE' || n.tagName === 'ASIDE') tidy(n, doc) }
   }
-  box.querySelectorAll('p,h2,h3,li,strong,em,a,blockquote,figcaption,ul,ol').forEach(n => { if (blank(n)) n.remove() });
+  box.querySelectorAll('p,h2,h3,li,strong,em,a,blockquote,figcaption,ul,ol,aside').forEach(n => { if (blank(n)) n.remove() });
   box.querySelectorAll('p,h2,h3,li,figcaption').forEach(n => {
     while (n.lastChild && ((n.lastChild.nodeType === 1 && n.lastChild.tagName === 'BR') || (n.lastChild.nodeType === 3 && !n.lastChild.nodeValue.trim()))) n.lastChild.remove();
     while (n.firstChild && n.firstChild.nodeType === 1 && n.firstChild.tagName === 'BR') n.firstChild.remove();
   });
   box.querySelectorAll('p img').forEach(img => { const p = img.closest('p'); if (p.textContent.trim()) return; const f = doc.createElement('figure'); p.replaceWith(f); f.appendChild(img) });
-  box.querySelectorAll('figure').forEach(f => { if (!f.querySelector('img')) f.replaceWith(...f.childNodes) });
+  box.querySelectorAll('figure').forEach(f => {
+    if (!f.querySelector('img')) return f.replaceWith(...f.childNodes);
+    /* a picture pair needs two pictures; a size class means nothing on a pair */
+    const c = classesOf(f), n = f.querySelectorAll('img').length;
+    if (c.includes('pair') && n < 2) f.classList.remove('pair');
+    if (c.includes('pair') && n >= 2) f.setAttribute('class', 'pair');
+    if (!f.getAttribute('class')) f.removeAttribute('class');
+  });
+  /* a button row holds only its button */
+  box.querySelectorAll('p.lab-btnrow').forEach(p => { if (!p.querySelector('a.lab-btn')) p.removeAttribute('class') });
+  box.querySelectorAll('a.lab-btn').forEach(a => { if (!a.closest('p.lab-btnrow')) a.removeAttribute('class') });
 }
 
 /* the one door: any HTML in, safe tidy HTML out */
