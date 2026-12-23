@@ -32,6 +32,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/Assets/dl-core.js"></script>
     <script src="/Assets/dl-help.js" defer></script>
+    <script src="/diy-wizard/account.js"></script>
+    <script src="/Assets/dl-sample.js"></script>
     <script src="/collections/editor/blueprint.js"></script>
     <style>
         :root { --white: var(--text); --black: var(--bg); --panel: var(--surface); --border: rgba(var(--ink),0.15); --muted: rgba(var(--ink),.72); }
@@ -502,6 +504,7 @@
                     </div>
                     <div class="buy-btns">
                         <button class="btn-primary" id="d-add" type="button">Buy as is</button>
+                        <button class="btn-talk" id="d-sample" type="button" hidden>Order a sample door</button>
                         <button class="btn-talk" id="d-talk" type="button" aria-expanded="false" aria-controls="d-help">Speak with a designer to edit</button>
                     </div>
                     <div class="d-help" id="d-help" hidden></div>
@@ -1173,6 +1176,7 @@
             addBtn.disabled = true; addBtn.textContent = 'Coming soon';
             document.getElementById('d-soon-note').hidden = false;
             document.getElementById('d-buy-hint').hidden = true;
+            document.getElementById('d-sample').hidden = true;
             resetTalk(k.name + (k.no ? ' (No. ' + k.no + ')' : ''), k.slug);
             document.getElementById('d-inc-count').textContent = 'From the back of the card. A designer will turn these into your cabinet list.';
             document.getElementById('d-notes').innerHTML = k.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('');
@@ -1256,6 +1260,7 @@
             addBtn.textContent = o.soon ? 'Coming soon' : 'Buy as is';
             document.getElementById('d-soon-note').hidden = !o.soon;
             document.getElementById('d-buy-hint').hidden = o.soon;
+            document.getElementById('d-sample').hidden = o.soon || !fin;
             resetTalk(c.name + (c.card && c.card.no ? ' (No. ' + c.card.no + ')' : ''), c.slug);
             document.getElementById('d-flat').textContent = DL.prices.text(o.flat);
             document.getElementById('d-flat').classList.toggle('is-soon', o.flat == null);
@@ -1300,8 +1305,42 @@
             }
             addedToast(c, o, fin);
         }
+        // A real door in the style and color they picked. Their collection is kept as a quote, so the sample belongs to a project (DL number).
+        var photoRows = null;
+        document.getElementById('d-sample').addEventListener('click', function () {
+            var btn = this, c = sel.c, st = data.styles[sel.styleId], A = {};
+            var fin = (data.finishesByStyle[sel.styleId] || []).filter(function (f) { return f.id === sel.finishId; })[0];
+            if (!fin || btn.disabled) return;
+            var words = btn.textContent, look = st.name + ' · ' + fin.name, body;
+            btn.disabled = true; btn.textContent = 'One moment…';
+            var done = function () { btn.disabled = false; btn.textContent = words; };
+            Promise.all([DL.account.me().catch(function () { return {}; }), photoRows || DL.photos.load().catch(function () { return []; })]).then(function (r) {
+                A = r[0] || {}; photoRows = r[1] || [];
+                var row = DL.photos.pickRow(photoRows.filter(function (x) { return x.kind === 'door_sample'; }), { doorSample: true, styleId: st.id, finishId: fin.id, strictFinish: true });
+                return row ? DL.photos.sign([row.storage_path]).then(function (m) { return m && m[row.storage_path]; }, function () { return null; }) : null;
+            }).then(function (pic) {
+                done();
+                var mine = A.signed_in && A.account;
+                return DL.sample.open({
+                    finish_id: fin.id, look: look, pic: pic || '', svg: DL.doorSvg(st.door_profile, st.drawer_profile, fin.swatch_hex, { label: look }), hex: fin.swatch_hex, ask: !mine,
+                    quote: function (who, to, robot) {
+                        var p = mine ? { kind: A.account.trade === 'approved' || A.account.trade === 'pending' ? 'trade' : 'home', name: A.account.name, email: A.email, phone: A.account.phone, zip: A.account.zip, business: A.account.business, website: A.account.website, license: A.account.license }
+                            : { kind: 'home', name: who.name, email: who.email, phone: who.phone };
+                        p.zip = p.zip || to.zip.slice(0, 5); p.job_name = c.name; p.finish_id = fin.id;
+                        p.data = { v: 1, from: 'curated', finish_id: fin.id, address: to, rooms: [], summary: '1 x ' + c.name + ' in ' + look };
+                        p.lines = [{ uid: 'c' + c.id, collection_id: c.id, qty: 1 }];
+                        return mine ? DL.account.rpc('diy_new', { p: p }) : DL.account.start(robot.token, robot.hp, p);
+                    }
+                });
+            }).catch(function (e) {
+                done();
+                var toast = document.getElementById('toast'); document.getElementById('toast-text').textContent = e.message; toast.lastElementChild.hidden = true;
+                toast.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { toast.classList.remove('show'); }, 6000);
+            });
+        });
         function addedToast(c, o, fin) {
             var toast = document.getElementById('toast');
+            toast.lastElementChild.hidden = false;
             document.getElementById('toast-text').textContent = 'Added ' + c.name + ' (' + o.door_style + ', ' + fin.name + ')';
             toast.classList.add('show');
             clearTimeout(toast._t);

@@ -6,17 +6,17 @@
 const DL = window.DL, sb = DL.supabase, AC = DL.account, esc = DL.escapeHtml, IMG = '/diy-wizard/img/', KEY = 'dl_diy_v1';
 const $ = id => document.getElementById(id);
 const page = document.querySelector('.diy');
-const PRICENOTE = 'This quote is for reference. Prices can change until we confirm your final price, after your quote is sent to us and your sample is approved.';
+const PRICENOTE = 'Prices can change until you approve your quote with your sample.';
 const CONCIERGE = '/concierge/', CONTACT = '/connect/';
 
 // ---------- what we offer in DIY (first release) ----------
 const STEPS = [['Start', '★', ''], ['Manufacturer', '1', 'mfr'], ['Specs', '2', 'specs'], ['Cabinets', '2', 'cabinets'], ['Quote', '3', 'quote']];
 const FLOW = [
- ['Price point & manufacturer', 'Choose who builds your cabinets.', 1, 'Lead times are posted with each manufacturer.'],
- ['Specifications & cabinets', 'Door, color, drawers and interior, then each cabinet by size.', 1],
- ['Your quote', 'Save your list, then request Pro Review.', 1],
- ['DL Pro Review', 'We review your selections and send your invoice with lead time and a payment link.', 0],
- ['Order', 'Once paid in full, we place your order, assign your Job Manager and send your confirmation.', 0]];
+ ['Make your quote', 'Choose who builds your cabinets, your door and color, then each cabinet by size.', 1, 'Lead times are posted with each manufacturer.'],
+ ['Order your sample', 'A real door in your style and color, shipped to you.', 1],
+ ['Approve your sample', 'Sign the label and send us a photo. That approves your color and your quote.', 1],
+ ['Pay your invoice', 'We send it once your sample is approved. You pay on QuickBooks\' secure page.', 1],
+ ['We order your cabinets', 'As soon as your invoice is paid in full.', 0]];
 
 const lux = (id, b, s, key, mat, panel, finish) => ({ id: key, finish: id, b, s, img: 'door-luxor-' + key + '-md.webp', lg: 'door-luxor-' + key + '-lg.webp', mat,
  facts: [['Style', 'Luxor shaker'], ['Finish', finish], ['Door material', mat], ['Center panel', panel], ['Frame (stiles and rails)', '2-1/2" wide'], ['Overlay', 'Semi-full, 1/2" reveal'], ['Joints', 'Mortise and tenon']] });
@@ -306,7 +306,7 @@ function botbox() {
  $('botbox').hidden = !need;
  if (need && !bot) bot = AC.robot($('bot'), () => { if (bot && bot.error) $('bot').innerHTML = `<span class="err">${esc(bot.error)}</span> <a href="${CONTACT}">Contact us</a>`; else if (bot && bot.token) $('starterr').textContent = ''; });
 }
-const WORD = { saved: 'Saved', sent: 'With our Pro Team', priced: 'Priced', approved: 'Approved', closed: 'Closed' };
+const WORD = { saved: 'Saved', sent: 'With our team', priced: 'Priced', approved: 'Approved', closed: 'Closed' };
 // The customer's account and every quote they've saved.
 function mine() {
  const el = $('mine'), a = A.account;
@@ -315,7 +315,7 @@ function mine() {
   return;
  }
  const tr = a && a.trade, act = q => q.state === 'closed' ? `<button type="button" class="btn" data-past="${q.id}">What was on it</button><button type="button" class="btn gold" data-reopen="${q.id}">Get an updated quote</button>`
-  : q.state === 'approved' ? `<a class="btn" href="${CONCIERGE}">See it in Concierge</a>` : `<button type="button" class="btn gold" data-open="${q.id}">${S.q && S.q.id === q.id ? 'Keep going' : 'Open'}</button>`;
+  : q.state === 'approved' ? `<a class="btn" href="${CONCIERGE}">See it in Concierge</a>` : (needsSample(q.sample) && q.count && q.look ? `<button type="button" class="btn" data-samplefor="${q.id}">Order my sample</button>` : q.sample && q.count ? `<a class="btn" href="${CONCIERGE}">${SAMPLED[q.sample] || 'Follow my sample'}</a>` : '') + `<button type="button" class="btn gold" data-open="${q.id}">${S.q && S.q.id === q.id ? 'Keep going' : 'Open'}</button>`;
  el.innerHTML = `<h2>Your quotes</h2><div class="acct"><span>${a ? 'Hi ' + esc(a.name.split(/\s+/)[0]) + '. Your account is <b class="num">' + esc(a.number) + '</b>' : 'Signed in as ' + esc(A.email)}</span>
   ${tr === 'approved' ? `<span class="pill ok">Trade pricing: ${Number(a.discount)}% off</span>` : tr === 'pending' ? '<span class="pill">Trade pricing pending approval</span>' : ''}<button type="button" class="lnk" data-signout>Sign out</button></div>
   ${A.quotes && A.quotes.length ? `<ul class="quotes">${A.quotes.map(q => `<li><div><b>${esc(q.job_name)}</b><span class="pill ${q.state}">${WORD[q.state] || ''}</span><small>DL-${q.number} · ${plural(q.count, 'item')}${q.look ? ' · ' + esc(q.look) : ''}</small>
@@ -396,9 +396,31 @@ function setSpec(id, val) {
  if (id === 'build' && (n || back.length)) specMsg = 'CNC only modifies assembled cabinets.' + (back.length ? ' Your ' + andList(back) + (back.length > 1 ? ' are' : ' is') + ' back to standard.' : '') + (n ? ' ' + plural(n, 'modification') + (n === 1 ? ' was' : ' were') + ' removed from your quote.' : '');
  save(); render();
 }
+// ---------- the sample door (the pop-up lives in /Assets/dl-sample.js) ----------
+const needsSample = x => !x || x === 'none' || x === 'other';
+const SAMPLED = { ordered: 'Follow my sample', paid: 'Follow my sample', shipped: 'Approve my sample', signed: 'Follow my project' };
+// Ordered for the door that's chosen now? A different door or color needs its own sample.
+const sampleNow = () => S.q && !needsSample(S.q.sample) && (!S.q.sampleFin || S.q.sampleFin === door().finish) ? S.q.sample : '';
 function sampBox() {
- const f = D.fin[door().finish], s = D.style[f.door_style_id];
- return `<div class="samp"><h4>Sample door: ${esc(f.name)}</h4>Required before your order is placed. Order it now so your order never waits on it.<br><a class="btn gold" href="/samples/?style=${encodeURIComponent(s.code)}&finish=${encodeURIComponent(f.code)}">Order a sample door</a></div>`;
+ const has = sampleNow();
+ return has ? `<div class="samp ok"><h4>✓ Sample door ordered</h4>${esc(lookLabel(door().finish))}. When it arrives, sign the label and send us a photo.<br><a class="btn" href="${CONCIERGE}">${SAMPLED[has]}</a></div>`
+  : `<div class="samp"><h4>Sample door: ${esc(finName())}</h4>Required before your order is placed. Order it now so your order never waits on it.<br><button type="button" class="btn gold" data-sample>Order a sample door</button></div>`;
+}
+async function orderSample(saved) {
+ if (busyNow || !S.maker || !S.q) return;
+ const o = door(), pic = o.lg || o.img, j = S.job;
+ try {
+  await DL.sample.open({ finish_id: o.finish, look: lookLabel(o.finish), pic: pic ? IMG + pic : '', hex: o.hex, saved,
+   address: S.q.ship || { line1: t(j.line1), city: t(j.city), state: t(j.state), zip: t(j.zip) || (t(j.line1) ? '' : t(S.prof.zip)) },
+   // The quote goes up first, so the sample always belongs to what's on the page.
+   quote: async () => {
+    if (S.q.saved) { if (dirty()) took(await AC.rpc('diy_save', { p_id: S.q.id, p_secret: null, p_rev: S.q.rev || null, p: body() })); }
+    else { const e = await autosave(); if (e) throw e; if (!S.q) throw new Error('This quote isn\'t on our side any more. Please refresh the page.'); }
+    return { id: S.q.id, secret: S.q.secret };
+   },
+   done: (r, a) => { Object.assign(S.q, { number: r.number, sample: 'ordered', sampleFin: o.finish, ship: a }); save(); if (S.q.saved) who().then(render); else render(); },
+   nurse: async (e, shut) => { if (e.code !== 'DL401' && e.code !== 'DL409') return false; shut(); await trouble(e, () => orderSample(saved)); return true; } });
+ } catch (e) { await trouble(e, () => orderSample(saved)); }
 }
 
 // ---------- pop-ups ----------
@@ -593,7 +615,8 @@ async function begin(btn) {
 }
 // What the server just told us about the open quote.
 function took(p) {
- S.q = { id: p.id, saved: 1, number: p.number, account: p.account, state: p.state, rev: p.rev, total: p.total, version: p.version, expires: p.expires_at, sent: p.sent_at, needs: p.needs_team, changes: p.changes, pending: p.trade_pending, reopened: p.reopened_at, sig: null };
+ const had = S.q || {}, sm = p.sample || {};
+ S.q = { id: p.id, saved: 1, number: p.number, account: p.account, state: p.state, rev: p.rev, total: p.total, version: p.version, expires: p.expires_at, sent: p.sent_at, needs: p.needs_team, changes: p.changes, pending: p.trade_pending, reopened: p.reopened_at, price: p.price || {}, ship: sm.address || had.ship, sample: sm.state || had.sample || 'none', sampleFin: sm.state && sm.state !== 'other' && sm.state !== 'none' ? p.finish_id : null, sig: null };
  if (p.contact) { const c = p.contact; Object.assign(S.prof, { name: c.name, email: c.email, phone: c.phone, zip: c.zip || '' }); }
  S.q.sig = sig(); save();
 }
@@ -664,13 +687,16 @@ async function keepQuote(send) {
  }
  const btn = $(send ? 'sendbtn' : 'savebtn'), free = wait(btn, send ? 'Sending…' : 'Saving…'), first = !S.q.saved; clearTimeout(autoT);
  try {
+  // After a sample order, signing in already put this quote in their account: carry on from that version.
+  if (first && (A.quotes || []).some(x => x.id === S.q.id)) S.q.rev = (await AC.rpc('diy_quote', { p_id: S.q.id })).rev;
   if (first || dirty()) took(await AC.rpc('diy_save', { p_id: S.q.id, p_secret: S.q.secret || null, p_rev: S.q.rev || null, p: body() }));
   if (send) took(await AC.rpc('diy_send', { p_id: S.q.id }));
   free(); applying = false; await who();
   if (send) return finished(lines);
   quote(); rail();
-  if (first) openD(`<h3 id="dlgt">Saved</h3><p>We'll keep <b>${esc(S.job.name)}</b> until <b>${day(S.q.expires)}</b>. Open it any time from this page, on any device, with your email and a 6-digit code.</p>
-   <dl class="facts"><dt>Quote number</dt><dd>DL-${esc(String(S.q.number))}</dd><dt>Account number</dt><dd>${esc(S.q.account)}</dd></dl>${S.q.pending ? '<p>We\'re checking your trade account. This quote doesn\'t include trade pricing yet.</p>' : ''}<p class="small mute">${PRICENOTE}</p><div class="choice"><button type="button" class="btn gold" data-close>Keep building</button></div>`, 1);
+  if (first && needsSample(S.q.sample)) orderSample(`<b>Your quote is saved: DL-${esc(String(S.q.number))}</b><br>${S.q.price.total != null ? `Your price is <b>${DL.formatMoney(S.q.price.total)}</b>, before shipping and tax. ` : ''}Kept until ${day(S.q.expires)}.`);
+  else if (first) openD(`<h3 id="dlgt">Saved</h3><p>We'll keep <b>${esc(S.job.name)}</b> until <b>${day(S.q.expires)}</b>. Open it any time from this page, on any device, with your email and a 6-digit code.</p>
+   <dl class="facts"><dt>Quote number</dt><dd>DL-${esc(String(S.q.number))}</dd><dt>Account number</dt><dd>${esc(S.q.account)}</dd></dl><div class="choice"><button type="button" class="btn gold" data-close>Keep building</button></div>`, 1);
   else toast('Saved.', 1);
  } catch (e) { free(); await trouble(e, () => keepQuote(send), say); }
 }
@@ -727,23 +753,29 @@ function quote() {
   ${tk ? `<div class="custom"><div><b>Add toe kick boards?</b>You have ${tk.width}" of floor cabinets, which takes ${plural(tk.need, 'board')} (TK8, 94-1/2" long). Leave them out if you're using your own.</div><button type="button" class="btn" data-tk="${tk.id}" data-n="${tk.add}">Add ${plural(tk.add, 'board')}</button></div>` : ''}
   <p class="privacy">Rooms and notes are for you and our team. The manufacturer doesn't get them, so they won't be on your boxes. Hinge sides do go to the manufacturer. <button type="button" class="lnk" id="print">Print my list</button></p>
   <div class="next" style="justify-content:flex-start;margin-top:8px"><button class="btn" data-go="4" type="button">Add more cabinets</button></div>`;
- const total = lines.reduce((n, l) => n + (l.display.unit_price || 0) * l.quantity, 0), mineP = S.q && S.q.state === 'priced' && S.q.total != null && !dirty();
+ const total = lines.reduce((n, l) => n + (l.display.unit_price || 0) * l.quantity, 0), mineP = !!(S.q && S.q.saved && todays() != null && !dirty());
  const pend = S.q && S.q.saved ? S.q.pending : S.who === 'trade' && !(A.account && A.account.trade === 'approved');
  $('moved').innerHTML = mineP && S.q.changes && S.q.changes.length ? `<div class="sbox moved"><h3>We updated your price</h3><ul>${S.q.changes.map(x => '<li>' + moved(x) + '</li>').join('')}</ul></div>` : '';
- $('totals').innerHTML = `<div class="totcard"><h3>Your quote</h3><dl><dt>Items</dt><dd>${DL.cart.count()}</dd><dt>Lead time</dt><dd>${esc(leadNow())}</dd>${S.q && S.q.number ? `<dt>Quote number</dt><dd>DL-${esc(String(S.q.number))}</dd>` : ''}<dt>${mineP ? 'Your price' : 'Estimated total'}</dt><dd>${mineP ? price(S.q.total) : priced ? price(total) : DL.prices.COMING_SOON}</dd></dl><p>Lead time is counted from payment in full with your signed sample door. Tax and delivery are added on your invoice.${pend ? ' <b>Trade pricing pending approval.</b> This total doesn\'t include your trade discount yet.' : ''}${S.glove ? ' White glove requested: we\'ll contact you about custom sizes.' : ''}</p><p>${PRICENOTE}</p>${mineP ? `<a class="btn" href="${CONCIERGE}">Approve it in Concierge</a>` : ''}</div>`;
+ $('totals').innerHTML = `<div class="totcard"><h3>Your quote</h3><dl><dt>Items</dt><dd>${DL.cart.count()}</dd><dt>Lead time</dt><dd>${esc(leadNow())}</dd>${S.q && S.q.number ? `<dt>Quote number</dt><dd>DL-${esc(String(S.q.number))}</dd>` : ''}<dt>${mineP || !priced ? 'Your price' : 'Estimated total'}</dt><dd>${mineP ? price(todays()) : priced ? price(total) : S.q && S.q.saved && !dirty() ? 'We\'ll contact you' : 'Shows when you save'}</dd></dl><p>Lead time is counted from payment in full with your signed sample door. Tax and delivery are added on your invoice.${pend ? ' <b>Trade pricing pending approval.</b> This total doesn\'t include your trade discount yet.' : ''}${S.glove ? ' White glove requested: we\'ll contact you about custom sizes.' : ''}</p><p>${PRICENOTE}</p></div>`;
  $('samp5').innerHTML = sampBox();
  const kit = $('kit'); DL.kitchen.render(kit);
 }
-// Where the quote stands, above the two buttons.
+const todays = () => { const p = S.q.price || {}; return p.total != null ? p.total : S.q.state === 'priced' ? S.q.total : null; };
+// Where the quote stands, above the buttons.
 function savebox() {
  const q = S.q || {}, d = dirty(), W = S.prof;
  $('whosum').textContent = 'Your details: ' + [t(W.name), t(W.phone), t(W.email)].filter(Boolean).join(' · ');
  $('emailbox').hidden = A.signed_in;
+ // One next step at a time: save it, then order the sample. Only custom sizes and special prices go to our team first.
+ const has = S.maker && !foreign() && sampleNow(), team = S.glove || q.needs === 'special' || q.needs === 'gone';
  $('savebtn').hidden = !!(q.saved && !d); $('savebtn').textContent = q.saved ? 'Save my changes' : 'Save my quote';
- $('sendbtn').hidden = !!(q.saved && !d && (q.state === 'sent' || q.state === 'priced')); $('sendbtn').textContent = q.sent ? 'Save and send again' : 'Request Pro Review';
- const note = q.needs === 'special' ? `This quote had special pricing. <a href="${CONTACT}">Contact us</a> for an updated price.` : q.needs === 'gone' ? 'Something on this quote isn\'t offered any more. Our team will price it again and contact you.' : q.needs === 'edited' ? 'You changed this quote after we priced it, so our team is pricing it again.' : '';
- $('saveinfo').innerHTML = !q.saved ? '<p class="mute">Save your quote to keep it for 30 days and open it on any device. We\'ll email you one 6-digit code to set up your account.</p>'
-  : `<p><span class="pill ${d ? 'warn' : q.state}">${d ? 'Changes not saved' : WORD[q.state] || 'Saved'}</span> <b>DL-${esc(String(q.number))}</b> · Account ${esc(q.account || '')} · Kept until ${day(q.expires)}</p>${note ? `<p><b>${note}</b></p>` : ''}${d && q.state === 'priced' ? '<p class="mute">Saving a change takes the current price off, and our team prices it again.</p>' : ''}`;
+ $('sampbtn').hidden = !!has || !q.saved || d;
+ $('samp5').hidden = !$('sampbtn').hidden;   // asked once: here, or in the box beside it
+ $('sendbtn').hidden = !team || !!(q.saved && !d && (q.state === 'sent' || q.state === 'priced')); $('sendbtn').textContent = q.sent ? 'Save and send again' : 'Send to our team';
+ $('nexth').textContent = !q.saved ? 'Save your quote' : d ? 'Save your changes' : has ? 'Your sample is ordered' : 'Next: order your sample';
+ const note = q.needs === 'special' ? `This quote had special pricing. <a href="${CONTACT}">Contact us</a> for an updated price.` : q.needs === 'gone' ? 'Something on this quote isn\'t offered any more. Our team will price it again and contact you.' : q.needs === 'edited' ? 'We gave this quote a special price before you changed it, so our team is pricing it again.' : '';
+ $('saveinfo').innerHTML = !q.saved ? ''+(q.number ? `<p><b>Project number DL-${esc(String(q.number))}</b></p>` : '')+'<p class="mute">Save your quote to see your price, keep it for 30 days and open it on any device. We\'ll email you one 6-digit code to set up your account.</p>'
+  : `<p><span class="pill ${d ? 'warn' : q.state}">${d ? 'Changes not saved' : WORD[q.state] || 'Saved'}</span> <b>DL-${esc(String(q.number))}</b> · Account ${esc(q.account || '')} · Kept until ${day(q.expires)}</p>${note ? `<p><b>${note}</b></p>` : ''}${d ? '<p class="mute">Save your changes to see today\'s price.</p>' : ''}${has ? `<p class="mute">Follow it, and approve it when it arrives, on <a href="${CONCIERGE}">your project page</a>.</p>` : ''}`;
 }
 // Everything the order tables have no column for goes to our team as readable text, most important first.
 function notesText(lines) {
@@ -761,13 +793,13 @@ function notesText(lines) {
  return out.join('\n');
 }
 function finished(lines) {
- const f = D.fin[door().finish], s = D.style[f.door_style_id], n = lines.reduce((a, l) => a + l.quantity, 0), q = S.q;
- $('doneview').innerHTML = `<div class="eyebrow">Sent for Pro Review</div><h2 class="num" tabindex="-1" id="donet">Thank you, ${esc(t(S.prof.name).split(/\s+/)[0])}.</h2>
+ const f = D.fin[door().finish], n = lines.reduce((a, l) => a + l.quantity, 0), q = S.q;
+ $('doneview').innerHTML = `<div class="eyebrow">Sent to our team</div><h2 class="num" tabindex="-1" id="donet">Thank you, ${esc(t(S.prof.name).split(/\s+/)[0])}.</h2>
   <p>We have <b>${esc(S.job.name)}</b>: ${plural(n, 'item')} in ${esc(lookLabel(f.id))}. Your quote number is <b>DL-${esc(String(q.number))}</b> and your account is <b>${esc(q.account)}</b>. We'll contact you at <b>${esc(t(S.prof.phone))}</b> or <b>${esc(t(S.prof.email))}</b>.</p>
   ${q.pending ? '<p>We\'re checking your trade account. Your quote doesn\'t include trade pricing until it\'s approved.</p>' : ''}
-  <div class="track"><h3>What happens next</h3><ol>${[['Pro Review', 'We check every cabinet, size and hinge side, and price your quote. If something looks off, we contact you first.', 'Design Lab'], ['Sample door', 'Order it now, sign the label when it arrives, and send us a photo.', 'You'], ['Your price', 'You see it here and in Concierge. Change your list any time before you approve it.', 'You'], ['Invoice and order', 'Once you\'ve approved, paid and signed your sample, we order your cabinets.', 'Design Lab']].map((x, i) => `<li class="${i ? '' : 'now'}"><i>${i + 1}</i><div><span class="who2">${x[2]}</span>${x[0]}<span>${x[1]}</span></div></li>`).join('')}</ol></div>
+  <div class="track"><h3>What happens next</h3><ol>${[['We look at your custom sizes', 'We price them and contact you.', 'Design Lab'], ['Sample door', 'Order it now, sign the label when it arrives, and send us a photo.', 'You'], ['Approve and pay', 'You approve your sample and your quote together, then pay your invoice.', 'You'], ['Your order', 'We order your cabinets as soon as your invoice is paid.', 'Design Lab']].map((x, i) => `<li class="${i ? '' : 'now'}"><i>${i + 1}</i><div><span class="who2">${x[2]}</span>${x[0]}<span>${x[1]}</span></div></li>`).join('')}</ol></div>
   <p class="small mute">${PRICENOTE}</p>
-  <div class="next" style="justify-content:flex-start"><a class="btn gold" href="/samples/?style=${encodeURIComponent(s.code)}&finish=${encodeURIComponent(f.code)}">Order my sample door</a><button type="button" class="btn" data-go="1">See my quotes</button></div>`;
+  <div class="next" style="justify-content:flex-start">${needsSample(q.sample) ? `<button type="button" class="btn gold" data-samplefor="${q.id}">Order my sample door</button>` : ''}<button type="button" class="btn" data-go="1">See my quotes</button></div>`;
  letGo(); rail();
  $('quoteview').hidden = true; $('doneview').hidden = false; window.scrollTo(0, 0); $('donet').focus({ preventScroll: true });
 }
@@ -794,6 +826,8 @@ page.addEventListener('click', e => {
  else if ('addroom' in d) putRoom(t.parentNode.querySelector('input'));
  else if (t.id === 'jobgo') begin(t);
  else if (t.id === 'savebtn') keepQuote(false);
+ else if ('sample' in d) orderSample();
+ else if (d.samplefor) sureToLeaveFor(d.samplefor, () => openQuote(d.samplefor, t).then(() => { if (S.q && S.q.id === d.samplefor && S.maker) orderSample(); }));
  else if (t.id === 'roomok') { const v = (dlg.querySelector('input').value || '').trim().slice(0, 30), l = dlg.querySelector('[data-forline]').dataset.forline; dlg.close(); if (v) { const have = [...new Set(S.rooms.concat(ROOMS))].find(x => x.toLowerCase() === v.toLowerCase()) || v; roomFor(l, have); } }
  else if (d.maker) setMaker(d.maker);
  else if (d.fresh) { dlg.close(); DL.cart.clear(); S.maker = d.fresh; S.spec = defSpec(d.fresh); S.cat = 'Base'; save(); render(); }
@@ -854,7 +888,7 @@ async function hello() {
  if (!S.q || S.q.id !== id) return;
  if (p.state === 'closed' || p.state === 'approved') { letGo(); go(1, 'replace'); }
  else if (p.rev !== was && !mineToo) { if (show(p)) { render(); toast('Design Lab updated this quote.', 1); } }
- else { const sg = S.q.sig; Object.assign(S.q, { state: p.state, total: p.total, version: p.version, expires: p.expires_at, needs: p.needs_team, changes: p.changes, pending: p.trade_pending, sent: p.sent_at }); S.q.sig = sg; save(); if (step === 5 || step === 1) render(); }
+ else { const sg = S.q.sig; Object.assign(S.q, { state: p.state, total: p.total, version: p.version, expires: p.expires_at, needs: p.needs_team, changes: p.changes, pending: p.trade_pending, sent: p.sent_at, price: p.price || {}, sample: (p.sample || {}).state || S.q.sample }); S.q.sig = sg; save(); if (step === 5 || step === 1) render(); }
 }
 
 // ---------- go ----------

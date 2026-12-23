@@ -14,11 +14,11 @@
     <link rel="stylesheet" href="/Assets/dl-theme.css">
     <link rel="stylesheet" href="/Assets/dl-header.css">
     <title>DIY - Design Lab</title>
-    <meta name="description" content="Build your own cabinet quote: choose a manufacturer, a door and your specs, then pick every cabinet by size. Our Pro Team reviews it before anything is ordered.">
+    <meta name="description" content="Build your own cabinet quote: choose a manufacturer, a door and your specs, then pick every cabinet by size. See a real sample door before anything is ordered.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Design Lab">
     <meta property="og:title" content="DIY | Design Lab">
-    <meta property="og:description" content="Build your own cabinet quote, with our Pro Team reviewing it before anything is ordered.">
+    <meta property="og:description" content="Build your own cabinet quote, and see a real sample door before anything is ordered.">
     <meta property="og:url" content="https://shopdesignlab.com/diy-wizard/">
     <meta property="og:image" content="https://shopdesignlab.com/Assets/Images/diy-section.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -48,7 +48,7 @@
   <div>
    <div class="eyebrow">Design Lab DIY</div>
    <h1>Your Project. Your Choice. Lower Pricing. Our Professional Oversight.</h1>
-   <p class="lede">Focused on convenience and accuracy, Design Lab DIY lets you decide which product and price is best for your project. Choose from our vetted cabinet manufacturers and specifications, and build your own quote in exchange for better pricing. Before your order is placed, our experienced Pro Team reviews your selections for an added level of confidence.</p>
+   <p class="lede">Focused on convenience and accuracy, Design Lab DIY lets you decide which product and price is best for your project. Choose from our vetted cabinet manufacturers and specifications, and build your own quote in exchange for better pricing. Before your order is placed, you see and sign a real sample door, for an added level of confidence.</p>
    <div class="next" style="justify-content:flex-start"><button class="btn solid" type="button" data-scroll="startbox">Start my quote</button><button class="btn" type="button" data-scroll="how">How it works</button></div>
    <p class="small">Already saved a quote? <button type="button" class="lnk" data-signin>Sign in</button></p>
   </div>
@@ -69,14 +69,14 @@
   <div><p class="err" id="starterr" role="alert"></p><button type="button" class="btn solid" id="jobgo">Continue to manufacturers</button></div></div>
 
  <div class="info">
-  <div><h3>Ordering information</h3><ul><li>Prices are per cabinet, before tax and delivery.</li><li>One manufacturer and one finish per quote, so everything matches.</li><li>Save your quote to keep it for 30 days and open it on any device.</li><li>Quotes are for reference. Prices can change until we confirm your final price.</li></ul></div>
+  <div><h3>Ordering information</h3><ul><li>Prices are per cabinet, before tax and delivery.</li><li>One manufacturer and one finish per quote, so everything matches.</li><li>Save your quote to keep it for 30 days and open it on any device.</li><li>Your price shows once your quote is saved. It can change until you approve your quote with your sample.</li></ul></div>
   <div><h3>Lead times</h3><ul><li>Lead times are posted with each manufacturer.</li><li>They're counted from payment in full with your signed sample door.</li><li>Your invoice carries your confirmed lead time.</li></ul></div>
-  <div><h3>What we check</h3><ul><li>Sizes, hinge sides, fillers and panels.</li><li>That everything fits together before we order it.</li><li>If something looks off, we call you first.</li></ul></div>
+  <div><h3>Your sample door</h3><ul><li>A real door in your style and color, shipped to you.</li><li>Sign the label on the back and send us a photo.</li><li>We can't order your cabinets without it.</li></ul></div>
  </div>
  <div class="faq">
-  <details><summary>Can I order a sample door before I have a price?</summary><p>Yes, and we recommend it. Order it at any step. When it arrives, sign the label, take a photo and email it to us. We can't place your order without it.</p></details>
+  <details><summary>Can I order a sample door before I have a price?</summary><p>Yes, and we recommend it. Order it at any step. When it arrives, sign the label, take a photo and add it to your project page. We can't place your order without it.</p></details>
   <details><summary>Do I need measurements first?</summary><p>Yes. Measure each wall, window and appliance before picking cabinets. Not sure? <a href="/connect/?topic=designer">Talk to a designer</a> before you order.</p></details>
-  <details><summary>Can I mix manufacturers or colors?</summary><p>One manufacturer and one finish per quote. Want a second color for an island? Send this quote, then start a second one.</p></details>
+  <details><summary>Can I mix manufacturers or colors?</summary><p>One manufacturer and one finish per quote. Want a second color for an island? Save this quote, then start a second one.</p></details>
   <details><summary>Can I put my kitchen and bathroom in the same quote?</summary><p>Yes, when they share a manufacturer and finish. Tag each cabinet with its room and your quote is grouped by room.</p></details>
   <details><summary>What if I need a size that isn't listed?</summary><p>DIY uses each manufacturer's standard sizes. If your space needs something custom, we can move your quote to our white glove service.</p></details>
  </div>
@@ -126,7 +126,7 @@
  <div id="qbody"></div>
  <div class="send" id="send">
   <form class="sbox" id="sendform" novalidate>
-   <h3>Save it, or send it to us</h3>
+   <h3 id="nexth">Save your quote</h3>
    <div id="saveinfo"></div>
    <div class="pf">
     <details><summary id="whosum"></summary><div class="pf">
@@ -145,8 +145,8 @@
     <label class="full">Anything we should know? (optional)<textarea data-job="msg" maxlength="1200" placeholder="Timing, measurements, questions…"></textarea></label>
    </div>
    <p class="err" id="senderr" role="alert"></p>
-   <div class="two"><button class="btn" id="savebtn" type="button">Save my quote</button><button class="btn gold" id="sendbtn" type="submit">Request Pro Review</button></div>
-   <p class="small mute">Pro Review: our team checks every cabinet, prices it and contacts you. Nothing is ordered or charged until you approve it.</p>
+   <div class="two"><button class="btn gold" id="sampbtn" type="button" data-sample>Order my sample</button><button class="btn gold" id="savebtn" type="button">Save my quote</button><button class="btn" id="sendbtn" type="submit">Send to our team</button></div>
+   <p class="small mute" id="nextnote">Your cabinets aren't ordered or charged until you approve your sample and your quote.</p>
   </form>
   <div><div id="moved"></div><div id="totals"></div><div id="samp5"></div><div id="live-help"></div></div>
  </div>
@@ -162,6 +162,7 @@
 </div>
 <script src="/Assets/dl-footer.js"></script>
 <script src="/diy-wizard/account.js"></script>
+<script src="/Assets/dl-sample.js"></script>
 <script src="/diy-wizard/diy.js"></script>
 </body>
 </html>
