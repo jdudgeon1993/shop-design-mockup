@@ -559,7 +559,7 @@ async function autosave() {
  if (!S.q || S.q.saved) return;
  const now = sig(), id = S.q.id; if (S.q.sig === now) return;
  let r; try { r = await AC.rpc('diy_autosave', { p_id: id, p_secret: S.q.secret, p: body() }); } catch (e) { return e; }   // an unfinished phone number, or offline: the next change tries again
- if (!S.q || S.q.id !== id) return;
+ if (!S.q || S.q.id !== id || S.q.saved) return;
  if (r === 'ok') S.q.sig = now;
  else if (r === 'gone') { S.q = null; after = step > 1 ? step : null; go(1, 'replace'); }
  else if (r === 'saved') { await who(); const q = (A.quotes || []).find(x => x.id === id); if (q) openQuote(id); else { S.q = { id, saved: 1, number: '' }; go(1, 'replace'); } }   // saved from another tab
