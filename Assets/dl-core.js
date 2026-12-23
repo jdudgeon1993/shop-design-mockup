@@ -636,6 +636,7 @@
 
     window.DL = {
         supabase: supabase,
+        api: { url: SUPABASE_URL, key: SUPABASE_ANON_KEY }, // the public address and key, for calls supabase-js can't make
         prices: prices,
         formatMoney: formatMoney,
         fetchAll: fetchAll,
