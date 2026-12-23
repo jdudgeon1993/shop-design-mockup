@@ -265,8 +265,9 @@
 
     <script>
     (function () {
-        // A list started on the DIY page is reviewed there: rooms, notes and hinge sides live on its Quote step.
-        if (DL.cart.lines().some(function (l) { return l.diy; })) { location.replace('/diy-wizard/?step=quote'); return; }
+        // Quotes are kept on the DIY page: it asks who they are, checks for robots and saves to an account.
+        // It sends back only lists in a door that isn't part of DIY (?other=1); those still use the form below.
+        if (DL.cart.lines().length && !/[?&]other=1/.test(location.search)) { location.replace('/diy-wizard/?step=quote'); return; }
         var fm = DL.formatMoney, esc = DL.escapeHtml;
 
         function lineHtml(l, editable) {
