@@ -81,6 +81,9 @@
         return a.type === b.type && a.product_id === b.product_id && a.collection_id === b.collection_id &&
             a.finish_id === b.finish_id && (a.upgrade_id || null) === (b.upgrade_id || null) &&
             (a.hinge_side || null) === (b.hinge_side || null) &&
+            // DIY: the same cabinet in another room, with another note or cut to another size stays its own line.
+            (a.room || '') === (b.room || '') && (a.note || '') === (b.note || '') &&
+            JSON.stringify(a.mod_sizes || {}) === JSON.stringify(b.mod_sizes || {}) &&
             JSON.stringify((a.modification_ids || []).slice().sort()) === JSON.stringify((b.modification_ids || []).slice().sort());
     }
 
@@ -151,6 +154,8 @@
             writeCart(readCart().filter(function (l) { return l.id !== id; }));
         },
         clear: function () { writeCart([]); },
+        // Save every line at once (the DIY page re-works its list when the specs change); listeners fire once.
+        replace: function (lines) { writeCart(lines); },
         onChange: function (fn) { listeners.push(fn); }
     };
 

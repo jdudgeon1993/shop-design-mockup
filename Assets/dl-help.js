@@ -40,11 +40,11 @@
     var css = document.createElement('style');
     css.textContent =
         '.dlh-box{border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:14px 16px;margin-top:16px;background:rgba(212,175,55,.05)}' +
-        '.dlh-box h3{margin:0 0 4px;font-size:16px}.dlh-box p{margin:0 0 10px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.8)}' +
+        '.dlh-box h3{margin:0 0 4px;font-size:16px}.dlh-box p{margin:0 0 10px;font-size:14px;line-height:1.5;color:rgba(var(--ink,245,241,234),.8)}' +
         '.dlh-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#8a8a8a;vertical-align:1px}.dlh-dot.on{background:#5fbf77}' +
-        '.dlh-status{font-size:13px;color:rgba(255,255,255,.75);margin-bottom:10px}' +
-        '.dlh-form{display:flex;gap:8px;flex-wrap:wrap}.dlh-form input{flex:1 1 140px;min-width:0;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:inherit;font:inherit}' +
-        '.dlh-btn{padding:10px 16px;border-radius:999px;border:1px solid var(--gold,#d4af37);background:var(--gold,#d4af37);color:#111;font-weight:700;cursor:pointer;font:inherit;font-weight:700}' +
+        '.dlh-status{font-size:13px;color:rgba(var(--ink,245,241,234),.8);margin-bottom:10px}' +
+        '.dlh-form{display:flex;gap:8px;flex-wrap:wrap}.dlh-form input{flex:1 1 140px;min-width:0;padding:10px 12px;border-radius:8px;border:1px solid rgba(var(--ink,245,241,234),.25);background:var(--surface,rgba(0,0,0,.25));color:inherit;font:inherit}' +
+        '.dlh-btn{padding:10px 16px;border-radius:999px;border:1px solid var(--gold,#d4af37);background:var(--gold,#d4af37);color:var(--on-gold,#111);font-weight:700;cursor:pointer;font:inherit;font-weight:700}' +
         '.dlh-btn.ghost{background:transparent;color:var(--gold,#d4af37)}.dlh-btn:disabled{opacity:.5;cursor:default}' +
         '.dlh-bar{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:16px;z-index:900;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;' +
         'max-width:calc(100% - 24px);padding:10px 12px 10px 18px;border-radius:999px;background:#151515;border:1px solid var(--gold,#d4af37);box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px;color:#f5f1ea}' +
@@ -54,7 +54,7 @@
         '.dlh-video>iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}' +
         '.dlh-video .dlh-x{position:absolute;top:6px;right:6px;z-index:2;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:999px;width:30px;height:30px;cursor:pointer;font-size:16px}' +
         '.dlh-bar>span{white-space:nowrap}' +
-        '.dlh-form textarea{flex:1 1 100%;min-height:58px;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:inherit;font:inherit;resize:vertical}' +
+        '.dlh-form textarea{flex:1 1 100%;min-height:58px;padding:10px 12px;border-radius:8px;border:1px solid rgba(var(--ink,245,241,234),.25);background:var(--surface,rgba(0,0,0,.25));color:inherit;font:inherit;resize:vertical}' +
         '.dlh-badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:999px;background:#e5534b;color:#fff;font-size:11px;line-height:18px;text-align:center}' +
         '.dlh-chat{position:fixed;right:16px;bottom:84px;z-index:902;width:min(360px,calc(100% - 32px));height:min(440px,60vh);display:flex;flex-direction:column;border-radius:14px;overflow:hidden;' +
         'background:#151515;border:1px solid var(--gold,#d4af37);box-shadow:0 10px 40px rgba(0,0,0,.6);color:#f5f1ea;font-size:14px}' +
@@ -62,7 +62,7 @@
         '.dlh-chat header button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer}' +
         '.dlh-msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}' +
         '.dlh-msg{max-width:85%;padding:8px 11px;border-radius:12px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}' +
-        '.dlh-msg.me{align-self:flex-end;background:var(--gold,#d4af37);color:#111;border-bottom-right-radius:4px}' +
+        '.dlh-msg.me{align-self:flex-end;background:var(--gold,#d4af37);color:var(--on-gold,#111);border-bottom-right-radius:4px}' +
         '.dlh-msg.them{align-self:flex-start;background:#2a2a2a;border-bottom-left-radius:4px}' +
         '.dlh-msg small{display:block;font-size:11px;opacity:.65;margin-top:2px}' +
         '.dlh-chat form{display:flex;gap:6px;padding:10px;border-top:1px solid rgba(255,255,255,.12)}' +

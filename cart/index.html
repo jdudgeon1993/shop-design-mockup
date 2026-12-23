@@ -185,8 +185,8 @@
     <main class="content">
         <ol class="stepper" aria-label="DIY steps">
             <li><a class="is-done" href="/diy-wizard/?step=mfr"><span class="num">1</span><span class="label">Manufacturer</span></a></li>
-            <li><a class="is-done" href="/diy-wizard/?step=style"><span class="num">2</span><span class="label">Door Style &amp; Finish</span></a></li>
-            <li><a class="is-done" href="/diy-wizard/"><span class="num">3</span><span class="label">Cabinets</span></a></li>
+            <li><a class="is-done" href="/diy-wizard/?step=specs"><span class="num">2</span><span class="label">Specs</span></a></li>
+            <li><a class="is-done" href="/diy-wizard/?step=cabinets"><span class="num">3</span><span class="label">Cabinets</span></a></li>
             <li><a href="/cart/" aria-current="step"><span class="num">4</span><span class="label">Review</span></a></li>
         </ol>
         <section id="cart-view">
@@ -254,7 +254,7 @@
                     <li>Your cabinets go into production and we keep you posted through delivery.</li>
                 </ol>
             </div>
-            <h2 style="margin:0 0 14px">What you ordered</h2>
+            <h2 style="margin:0 0 14px">What you sent us</h2>
             <div class="lines" id="c-lines"></div>
             <div class="sum-total" style="margin-top:14px"><span>Total submitted</span><strong id="c-total"></strong></div>
             <div style="margin-top:24px"><a class="btn-ghost" href="/home/">Back to the storefront</a></div>
@@ -265,6 +265,8 @@
 
     <script>
     (function () {
+        // A list started on the DIY page is reviewed there: rooms, notes and hinge sides live on its Quote step.
+        if (DL.cart.lines().some(function (l) { return l.diy; })) { location.replace('/diy-wizard/?step=quote'); return; }
         var fm = DL.formatMoney, esc = DL.escapeHtml;
 
         function lineHtml(l, editable) {
@@ -427,7 +429,7 @@
                 p_contact: { name: name, email: email, phone: f.phone.value.trim() || null, address: address },
                 p_notes: f.notes.value.trim() || null
             }).then(function (res) {
-                btn.disabled = false; btn.textContent = 'Submit Order';
+                btn.disabled = false; btn.textContent = 'Request my quote';
                 if (res.error) {
                     err.textContent = (res.error.message || 'Something went wrong.') + ' Please review your cart and try again.';
                     err.hidden = false;
@@ -443,7 +445,7 @@
             document.getElementById('confirm-view').hidden = false;
             document.getElementById('c-name').textContent = name.split(' ')[0];
             document.getElementById('c-email').textContent = email;
-            document.getElementById('c-num').textContent = 'Order #' + result.order_number;
+            document.getElementById('c-num').textContent = 'Quote request #' + result.order_number;
             document.getElementById('c-lines').innerHTML = lines.map(function (l) { return lineHtml(l, false); }).join('');
             paintLinePhotos(document.getElementById('c-lines'));
             // The server's total is the one that counts.
