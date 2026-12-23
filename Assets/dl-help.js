@@ -288,7 +288,7 @@
         }
         var on = agentsOnline > 0;
         var o = boxOpts || {};
-        return '<h3>' + esc(o.title || 'Want a hand with your order?') + '</h3>' +
+        return '<h3>' + esc(o.title || 'Want a hand with your quote?') + '</h3>' +
             '<p>' + esc(o.text || 'A Design Lab agent can look at your cart with you, live, and fix anything that\'s missing. Add a video call if it helps.') + '</p>' +
             '<div class="dlh-status"><span class="dlh-dot' + (on ? ' on' : '') + '"></span>' +
             (on ? 'An agent is available now' : 'No agents online right now. You can still ask; someone will pick it up when they\'re back.') + '</div>' +

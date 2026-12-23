@@ -181,7 +181,7 @@
             guardEl.className = 'dl-guard';
             guardEl.hidden = true;
             guardEl.innerHTML = '<div class="dl-guard-card" role="alertdialog" aria-modal="true" aria-labelledby="dl-guard-title" aria-describedby="dl-guard-text">' +
-                '<h2 id="dl-guard-title">One look per order</h2><p id="dl-guard-text"></p><div class="dl-guard-actions"></div></div>';
+                '<h2 id="dl-guard-title">One look per quote</h2><p id="dl-guard-text"></p><div class="dl-guard-actions"></div></div>';
             document.body.appendChild(guardEl);
             guardEl.addEventListener('keydown', function (e) { if (e.key === 'Escape') guardEl._keep(); });
         }
@@ -190,7 +190,7 @@
         // (a kitchen cabinet has no closet finish, for one). Callers say so with canSwitch.
         var canSwitch = sameMaker && o.canSwitch !== false;
         var from = current && current.label ? current.label : 'another finish';
-        guardEl.querySelector('#dl-guard-text').innerHTML = 'Your cart is in <strong>' + escapeHtml(from) + '</strong>. An order is built in one finish from one line, so everything in it matches. ' +
+        guardEl.querySelector('#dl-guard-text').innerHTML = 'Your cart is in <strong>' + escapeHtml(from) + '</strong>. A quote is built in one finish from one line, so everything in it matches. ' +
             (canSwitch ? 'Switch the whole cart to <strong>' + escapeHtml(o.to) + '</strong>, or start a new cart?' :
                 sameMaker ? 'Not everything in your cart comes in <strong>' + escapeHtml(o.to) + '</strong>, so it needs its own cart.' :
                 '<strong>' + escapeHtml(o.to) + '</strong> is a different line, so it needs its own cart.');

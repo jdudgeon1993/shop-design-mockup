@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap">
     <link rel="stylesheet" href="/Assets/dl-header.css">
     <title>Your Cart - Design Lab</title>
-    <meta name="description" content="Review and submit your Design Lab order.">
+    <meta name="description" content="Review your selections and ask Design Lab for a quote.">
     <meta name="theme-color" content="#2b211b">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/Assets/Logos/apple-touch-icon.png">
@@ -191,7 +191,7 @@
         </ol>
         <section id="cart-view">
             <p class="kicker">Your Cart</p>
-            <h1 class="intro-heading">Review your order</h1>
+            <h1 class="intro-heading">Review your quote request</h1>
             <div class="kitchen-wrap" id="kitchen-wrap" hidden aria-live="polite"></div>
 
             <div class="empty" id="empty" hidden>
@@ -206,16 +206,16 @@
             <div class="layout" id="layout" hidden>
                 <div>
                     <p class="look-line" id="look-line" hidden>Your look: <strong id="look-name"></strong> <a href="/diy-wizard/?step=mfr">Change look</a></p>
-                    <p class="notice" id="mixed-notice" hidden>An order is built in one finish from one line. Your cart has items in more than one, so remove the ones that don't match before submitting.</p>
+                    <p class="notice" id="mixed-notice" hidden>A quote is built in one finish from one line. Your cart has items in more than one, so remove the ones that don't match before submitting.</p>
                     <p class="notice" id="price-notice" hidden></p>
                     <div class="lines" id="lines"></div>
                 </div>
 
                 <aside class="summary">
-                    <h2>Order summary</h2>
+                    <h2>Quote summary</h2>
                     <div class="sum-row"><span id="sum-count"></span><span id="sum-sub"></span></div>
                     <div class="sum-total"><span>Estimated total</span><strong id="sum-total"></strong></div>
-                    <p class="fine">No payment today. Our team reviews your order, confirms availability and final pricing, and sends you an invoice.</p>
+                    <p class="fine">No payment today. Our team reviews your request, confirms availability and final pricing, and sends you an invoice.</p>
 
                     <form class="form" id="checkout" novalidate>
                         <label><span>Name <span class="req">*</span></span><input name="name" autocomplete="name" required></label>
@@ -234,7 +234,7 @@
                         </details>
                         <label>Notes for our team<textarea name="notes" placeholder="Timeline, measurements, questions…"></textarea></label>
                         <p class="error" id="error" hidden></p>
-                        <button class="btn-primary" id="submit" type="submit">Submit Order</button>
+                        <button class="btn-primary" id="submit" type="submit">Request my quote</button>
                     </form>
                     <button class="btn-ghost clear-btn" id="clear" type="button">Clear cart</button>
                     <div id="live-help"></div>
@@ -244,10 +244,10 @@
 
         <section class="confirm" id="confirm-view" hidden>
             <div class="confirm-card">
-                <p class="kicker">Order submitted</p>
+                <p class="kicker">Quote request sent</p>
                 <h1>Thank you, <span id="c-name"></span>!</h1>
                 <p class="num" id="c-num"></p>
-                <p>We've received your order and will email <strong id="c-email"></strong> once it's been reviewed.</p>
+                <p>We've received your quote request and will email <strong id="c-email"></strong> once it's been reviewed.</p>
                 <ol class="next">
                     <li>Our team checks every item, size and finish.</li>
                     <li>We send your invoice. Nothing is charged until you approve it.</li>
@@ -405,7 +405,7 @@
             var lines = DL.cart.lines();
             if (!lines.length) return;
             if (lines.some(function (l) { return l.finish_id !== lines[0].finish_id; })) {
-                err.textContent = 'An order can only be in one finish. Remove the items that don’t match, then submit.';
+                err.textContent = 'A quote can only be in one finish. Remove the items that don’t match, then submit.';
                 err.hidden = false;
                 return;
             }
