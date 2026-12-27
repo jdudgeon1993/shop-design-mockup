@@ -12,11 +12,11 @@ const CONCIERGE = '/concierge/', CONTACT = '/connect/';
 // ---------- what we offer in DIY (first release) ----------
 const STEPS = [['Start', '★', ''], ['Manufacturer', '1', 'mfr'], ['Specs', '2', 'specs'], ['Cabinets', '2', 'cabinets'], ['Quote', '3', 'quote']];
 const FLOW = [
- ['Make your quote', 'Choose who builds your cabinets, your door and color, then each cabinet by size.', 1, 'Lead times are posted with each manufacturer.'],
- ['Order your sample', 'A real door in your style and color, shipped to you.', 1],
+ ['Create your quote', 'Choose who builds your cabinets, your specifications, then each cabinet by size.', 1, 'Lead times are posted with each manufacturer.'],
+ ['Order your sample', 'Request a required sample for approval to begin the ordering process, or choose to save your quote for 30 days.', 1],
  ['Approve your sample', 'Sign the label and send us a photo. That approves your color and your quote.', 1],
  ['Pay your invoice', 'We send it once your sample is approved. You pay on QuickBooks\' secure page.', 1],
- ['We order your cabinets', 'As soon as your invoice is paid in full.', 0]];
+ ['We order your cabinets', 'The Pro Team assigns a job manager, reviews your quote, submits the order, and sends your confirmation to you with your estimated ship week.', 0, '', '(See Delivery Procedures on our <a href="/resources/">Resources page</a>.)']];
 
 const lux = (id, b, s, key, mat, panel, finish) => ({ id: key, finish: id, b, s, img: 'door-luxor-' + key + '-md.webp', lg: 'door-luxor-' + key + '-lg.webp', mat,
  facts: [['Style', 'Luxor shaker'], ['Finish', finish], ['Door material', mat], ['Center panel', panel], ['Frame (stiles and rails)', '2-1/2" wide'], ['Overlay', 'Semi-full, 1/2" reveal'], ['Joints', 'Mortise and tenon']] });
@@ -892,7 +892,7 @@ async function hello() {
 }
 
 // ---------- go ----------
-$('flow').innerHTML = FLOW.map((f, i) => `<div class="${f[2] ? '' : 'us'}"><b>${i + 1}</b><strong>${esc(f[0])}</strong><span>${esc(f[1])}</span>${f[3] ? `<span class="lt">${esc(f[3])}</span>` : ''}<em>${f[2] ? 'You' : 'Design Lab'}</em></div>`).join('');
+$('flow').innerHTML = FLOW.map((f, i) => `<div class="${f[2] ? '' : 'us'}"><b>${i + 1}</b><strong>${esc(f[0])}</strong><span>${esc(f[1])}${f[4] ? ' ' + f[4] : ''}</span>${f[3] ? `<span class="lt">${esc(f[3])}</span>` : ''}<em>${f[2] ? 'You' : 'Design Lab'}</em></div>`).join('');
 load().then(async () => {
  await who(); ready = true; $('loading').hidden = true;
  adoptCart(); sync(); route('replace');
