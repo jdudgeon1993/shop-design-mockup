@@ -391,7 +391,7 @@ function putRoom(inp) {
 
 // ---------- manufacturers ----------
 function makers() {
- const level = n => `Level ${n} Price Point`;
+ const level = n => `Level ${n}`;
  $('makers').innerHTML = Object.entries(MAKERS).map(([id, m]) => `<button type="button" class="maker" data-maker="${id}" aria-pressed="${S.maker === id}">
   <img src="${IMG + m.img}" alt="${esc(fullName(id))} kitchen"><div class="in"><span class="ppt">${level(m.level)}</span><h3 class="${m.vendor === 2 ? 's3' : ''}">${esc(m.name)}</h3><div class="mline">${esc(m.line)}</div><dl class="lead"><h4>Lead time</h4>${m.lead.map(l => `<dt>${l[0]}</dt><dd>${l[1]}</dd>`).join('')}</dl><p>${esc(m.blurb)}</p>
   <dl class="facts">${m.facts.map(f => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl><div class="pick">${S.maker === id ? '✓ Selected' : 'Choose ' + esc(fullName(id))}</div></div></button>`).join('') +
