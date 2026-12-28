@@ -108,7 +108,12 @@ section.step{display:none;padding:28px 0 120px}section.step.on{display:block}
 .facts dt{color:var(--mt)}.facts dd{margin:0}
 .pick{margin-top:14px;font-weight:600;color:var(--gold)}
 /* step 3 */
-.specs{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.specs{display:block}
+/* "Your cabinets" waits for Review my cabinets, then it's the only thing on the page. */
+.specs .sum{display:none}
+#s3.alone .wrap>*:not(.specs),#s3.alone #specgrps{display:none}#s3.alone .sum{display:block;position:static;max-width:560px;margin:0 auto;padding:26px 28px}
+#s3.alone .sum h3{font-size:30px;outline:0}#s3.alone .sum dl{font-size:15.5px;gap:9px 18px}
+.sum .btn.ghost{background:none;border-color:rgba(243,237,227,.45);color:#f3ede3;margin-top:10px}
 .grp{background:var(--surface);border:1px solid var(--ln);border-radius:16px;padding:18px 20px;margin-bottom:16px}
 .grp h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .grp h3 small{font-family:var(--font-body);font-size:13px;color:var(--mt)}
@@ -213,10 +218,8 @@ section.step{display:none;padding:28px 0 120px}section.step.on{display:block}
 .i.in{position:static;display:inline-grid;margin:-10px 0;vertical-align:middle}
 .opts.doors{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 .doors .opt img,.doors .opt .ph{aspect-ratio:5/6}
-.doors .opt span.mat{color:var(--tx);font-weight:600}
 .opts.row .optw .opt b{padding-right:36px}
 .opts.pics .opt img{aspect-ratio:4/3;object-fit:contain}
-.dspec{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:14px}.dspec span{color:var(--mt)}.dspec b{font-weight:600;color:var(--tx)}
 .needs{color:var(--warn);font-size:13.5px;font-weight:600;margin-top:10px}
 .soonh{grid-column:1/-1;margin-top:14px}
 dialog{border:0;border-radius:20px;padding:0;background:var(--surface);color:var(--tx);width:min(860px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;box-shadow:0 24px 80px rgba(43,33,27,.4)}
@@ -225,9 +228,10 @@ dialog.sm{width:min(540px,calc(100vw - 28px))}
 .dl{padding:24px 26px 26px;position:relative}.dl h3{font-size:29px;padding-right:48px}
 .dl .x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;background:var(--bg-2);border-radius:50%;font-size:20px}
 .dbig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:28px;align-items:start}
-.dbig>img,.dbig>.ph{width:100%;max-height:74dvh;object-fit:contain;border-radius:12px;background:#fff}
-.dbig>.ph{aspect-ratio:3/4;display:grid;place-items:center;color:#fff}
+.dbig img,.dbig .ph{width:100%;max-height:74dvh;object-fit:contain;border-radius:12px;background:#fff}
+.dbig .ph{aspect-ratio:3/4;display:grid;place-items:center;color:#fff}
 .dbig.one{grid-template-columns:minmax(0,1fr)}
+.dl p a{color:inherit;font-weight:600}
 .dl .facts{font-size:14.5px;gap:9px 16px}
 .dl .btn{margin-top:18px}
 .nav2{display:flex;gap:8px}.nav2 .btn{padding:10px 16px}
@@ -251,7 +255,7 @@ dialog.sm{width:min(540px,calc(100vw - 28px))}
 .soon{grid-template-columns:repeat(6,minmax(0,1fr))}.soon>div{background:var(--bg-2);border:1px solid var(--ln);border-radius:14px;padding:10px 10px 14px;font-size:14px}.soon img,.soon .nopic{display:block;width:100%;aspect-ratio:5/6;object-fit:cover;border-radius:9px;margin-bottom:10px}
 .soon .nopic{display:grid;place-items:center;border:1px dashed var(--ln);padding:8px;text-align:center;color:var(--mt);font-size:13px;background:none}
 @media(max-width:1100px){.soon{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.soon{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.dbig{grid-template-columns:minmax(0,1fr)}.dbig>img{max-height:50dvh}.dl{padding:20px 18px}.sbox{padding:18px 16px}.custom{grid-template-columns:minmax(0,1fr)}.opts.doors{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.doors .opt b{font-size:13.5px}}
+@media(max-width:620px){.dbig{grid-template-columns:minmax(0,1fr)}.dbig img{max-height:50dvh}.dl{padding:20px 18px}.sbox{padding:18px 16px}.custom{grid-template-columns:minmax(0,1fr)}.opts.doors{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.doors .opt b{font-size:13.5px}}
 /* the real page */
 main a:not(.btn):not(.lnk){color:var(--gold);font-weight:600}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}

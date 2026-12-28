@@ -21,6 +21,7 @@ window.DL_RESOURCES = {
         { id: 'lab-notes', title: 'Lab Notes', series: 'Lab Notes', soon: true, blurb: 'The practical side: caring for your cabinets, warranties, measuring and specs.',
           topics: [
               { title: 'Planning & Measuring', blurb: 'How to measure your space and plan your layout.' },
+              { title: 'Shipping & Receiving Cabinets', blurb: 'What to expect on delivery day, for flat-pack and assembled cabinets.' },
               { title: 'Care & Warranty', blurb: 'Caring for your cabinets, and what each line’s warranty covers.' },
               { title: 'Spec Sheets', blurb: 'Sizes, construction and options for designers and contractors.' }
           ] }
