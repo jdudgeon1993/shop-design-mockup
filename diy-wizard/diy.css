@@ -324,3 +324,5 @@ a.lnk{color:inherit;display:inline-flex;align-items:center}
 .site-header,.sh-spacer,.dl-footer,.diy .rail,.diy .next,.diy .samp,.diy .policy,.diy .rm,.diy .lnk,.diy .send,.diy .toast,.diy .custom,#live-help{display:none!important}
 body{background:#fff}
 }
+/* Side by side, the cards' lead times and spec rows start at the same height */
+@media(min-width:901px){.maker .in>p{min-height:2lh}.maker .lead{min-height:92px;align-content:start}}
