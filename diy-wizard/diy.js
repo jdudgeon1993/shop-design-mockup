@@ -18,26 +18,24 @@ const FLOW = [
  ['Pay your invoice', 'We send it once your sample is approved. You pay on QuickBooks\' secure page.', 1],
  ['We order your cabinets', 'The Pro Team assigns a job manager, reviews your quote, submits the order, and sends your confirmation to you with your estimated ship week.', 0, '', '(See Delivery Procedures on our <a href="/resources/">Resources page</a>.)']];
 
-const lux = (id, b, s, key, mat, panel, finish) => ({ id: key, finish: id, b, s, img: 'door-luxor-' + key + '-md.webp', lg: 'door-luxor-' + key + '-lg.webp', mat,
- facts: [['Style', 'Luxor shaker'], ['Finish', finish], ['Door material', mat], ['Center panel', panel], ['Frame (stiles and rails)', '2-1/2" wide'], ['Overlay', 'Semi-full, 1/2" reveal'], ['Joints', 'Mortise and tenon']] });
-const VEN = 'MDF with wood veneer', SAMPLE = 'This is the manufacturer\'s color sample. A full door photo is on its way.';
-
-const glen = (id, b, s, key, mat, panel, hex) => ({ id: key, finish: id, b, s, hex, img: 'door-glencove-' + key + '-md.webp', lg: 'door-glencove-' + key + '-lg.webp', mat,
- facts: [['Style', 'Glencove shaker'], ['Finish', s], ['Door material', mat], ['Center panel', panel], ['Frame (stiles and rails)', '2-1/2" wide'], ['Overlay', 'Full, 1/4" reveal'], ['Joints', 'Mortise and tenon']] });
-const amer = (id, b, key, hex) => ({ id: key, finish: id, b, s: 'Painted', hex, img: 'door-american-' + key + '-md.webp', lg: 'door-american-' + key + '-lg.webp', mat: 'HDF door',
- facts: [['Style', 'Loveland shaker'], ['Finish', b + ' paint'], ['Door material', 'HDF'], ['Frame (stiles and rails)', '3" wide'], ['Overlay', 'Full, 1/4" reveal'], ['Drawer fronts', '5-piece, match the door']], nb: 'Color shown in a room rendering. Handles aren\'t included.' });
+const TFL = 'Thermal Fused Laminate';
+// What a door's pop-up says: door style first, then the finish.
+const says = (style, finish) => [['Door style', style], ['Finish', finish]];
+const lux = (id, b, s, key, mat) => ({ id: key, finish: id, b, s, img: 'door-luxor-' + key + '-md.webp', lg: 'door-luxor-' + key + '-lg.webp', facts: says('Luxor shaker w/Soft Close Hinges', b + ': ' + s + ', ' + mat) });
+const glen = (id, b, s, key, mat, hex) => ({ id: key, finish: id, b, s, hex, img: 'door-glencove-' + key + '-md.webp', lg: 'door-glencove-' + key + '-lg.webp', facts: says('Glencove shaker w/Soft Close Hinges', b + ': ' + s + ', ' + mat) });
+const amer = (id, b, key, hex) => ({ id: key, finish: id, b, s: 'Painted', hex, img: 'door-american-' + key + '-md.webp', lg: 'door-american-' + key + '-lg.webp', facts: says('Loveland shaker', b + ': Painted, solid maple frame with an HDF center panel'), nb: 'Handles aren\'t included.' });
+const euro = (id, finish, style, color, s, key, sw) => ({ id, finish, b: style + ' · ' + color, s, img: 'door-' + key + '-md.webp', lg: 'door-' + key + '-lg.webp', sw, facts: says(style + ' w/Soft Close Hinges', color + ': ' + TFL + ' (TFL)') });
 
 // finish / vendor / upgrade ids are the catalog's own.
 // The keys are saved inside customers' quotes, so never rename one. Each entry is one card on the Manufacturer step.
-const TFL = 'Thermally Fused Laminate';
 const MAKERS = {
- cnc: { name: 'CNC Cabinetry', line: 'Luxor Series', short: 'CNC Luxor', vendor: 1, img: 'room-cnc.webp', level: 1, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '5–7 weeks']], blurb: 'A classic shaker style, framed construction, five finishes.',
+ cnc: { name: 'CNC Cabinetry', line: 'Luxor Series', box: '.5" Framed Plywood', short: 'CNC Luxor', vendor: 1, img: 'room-cnc.webp', level: 1, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '5–7 weeks']], blurb: 'A classic shaker style, framed construction, five finishes.',
   facts: [['Door', 'Shaker with a 2-1/2" wide frame (stiles and rails)'], ['Door material', 'Birch or hardwood when stained, MDF when painted'], ['Overlay', 'Semi-full, 1/2" of cabinet frame shows'], ['Box', '1/2" plywood, light maple interior'], ['Drawers', '5/8" solid wood dovetail, soft-close undermount glides'], ['Finishes', 'Smoky Grey, Misty Grey, Harvest, White, Espresso']] },
- glen: { name: 'CNC Cabinetry', line: 'Glencove Series', short: 'CNC Glencove', vendor: 1, img: 'room-glencove.webp', level: 1, lead: [['Assembled', '5–7 weeks']], blurb: 'The same classic shaker with full overlay doors and matching 5-piece drawer fronts.',
+ glen: { name: 'CNC Cabinetry', line: 'Glencove Series', box: '.5" Framed Plywood', short: 'CNC Glencove', vendor: 1, img: 'room-glencove.webp', level: 1, lead: [['Assembled', '5–7 weeks']], blurb: 'The same classic shaker with full overlay doors and matching 5-piece drawer fronts.',
   facts: [['Door', 'Shaker with a 2-1/2" wide frame (stiles and rails)'], ['Door material', 'Birch or hardwood when stained, MDF when painted'], ['Overlay', 'Full, 1/4" of cabinet frame shows'], ['Box', '1/2" plywood, light maple interior'], ['Drawers', '5/8" solid wood dovetail, full-extension soft-close undermount glides'], ['Finishes', 'Saddle, Sleek White']] },
- amer: { name: 'STRUCTURE|3', line: 'American Series', vendor: 2, img: 'room-american.webp', level: 1, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'A painted shaker on a framed, all-plywood cabinet, with full overlay doors.',
-  facts: [['Door', 'Loveland shaker with a 3" wide frame (stiles and rails)'], ['Door material', 'Painted HDF'], ['Overlay', 'Full, 1/4" of cabinet frame shows'], ['Box', '1/2" plywood, white interior'], ['Drawers', 'Solid wood dovetail, full-extension soft-close undermount glides'], ['Finishes', 'Painted']] },
- s3: { name: 'STRUCTURE|3', line: 'Euro Series', vendor: 2, img: 'room-s3.webp', level: 2, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'Frameless European style cabinets with clean slab and slim shaker doors in wood grain ' + TFL + '.',
+ amer: { name: 'STRUCTURE|3', line: 'American Series', box: '.5" Framed Plywood', vendor: 2, img: 'room-american.webp', level: 1, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'A painted shaker on a framed, all-plywood cabinet, with full overlay doors.',
+  facts: [['Door', 'Loveland shaker with a 3" wide frame (stiles and rails)'], ['Door material', 'Painted, solid maple frame with an HDF center panel'], ['Overlay', 'Full, 1/4" of cabinet frame shows'], ['Box', '1/2" plywood, white interior'], ['Drawers', 'Solid wood dovetail, full-extension soft-close undermount glides'], ['Finishes', 'Painted']] },
+ s3: { name: 'STRUCTURE|3', line: 'Euro Series', box: '.75" Frameless Plywood', vendor: 2, img: 'room-s3.webp', level: 2, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'Frameless European style cabinets with clean slab and slim shaker doors in wood grain ' + TFL + '.',
   facts: [['Overlay', 'Doors and drawer fronts cover 99% of the face of the cabinet'], ['Box', '3/4" frameless eucalyptus plywood with 2 interior melamine colors (White and Grey)'], ['Drawers', 'White double-wall steel with undermount full-extension soft-close guides'], ['Door', 'Aspen flat slab, or Vail slim shaker'], ['Door material', TFL]] }
 };
 const isCnc = () => !!S.maker && MAKERS[S.maker].vendor === 1;
@@ -55,23 +53,23 @@ const CNC_BOX = toe => [
 const SPECS = {
  cnc: [
   { id: 'build', t: 'Assembled or flat-pack', row: 1, opts: [{ id: 'asm', b: 'Assembled', s: 'Ships in 5–7 weeks. Built at the factory.', info: 'asm', lead: '5–7 weeks' }, { id: 'flat', b: 'Flat-pack', s: 'Ships in 1–2 weeks. You put it together.', info: 'flat', lead: '1–2 weeks' }] },
-  { id: 'door', t: 'Door style and color', door: 1, spec: [['Style', 'Luxor shaker'], ['Frame (stiles and rails)', '2-1/2" wide'], ['Overlay', 'Semi-full, 1/2" reveal']], opts: [
-   lux(1, 'Smoky Grey', 'Stained', 'smoky', 'Birch and hardwood door', VEN, 'Stained'), lux(2, 'Misty Grey', 'Painted', 'misty', 'MDF door', 'MDF', 'Painted'),
-   lux(3, 'Harvest', 'Stained', 'harvest', 'Hardwood door', VEN, 'Stained'), lux(4, 'White', 'Painted', 'white', 'MDF door', 'MDF', 'Painted'), lux(5, 'Espresso', 'Stained', 'espresso', 'Birch and hardwood door', VEN, 'Stained')] },
+  { id: 'door', t: 'Door Style Specifications', short: 'Door style', door: 1, opts: [
+   lux(1, 'Smoky Grey', 'Stained', 'smoky', 'birch and hardwood door'), lux(2, 'Misty Grey', 'Painted', 'misty', 'MDF door'),
+   lux(3, 'Harvest', 'Stained', 'harvest', 'hardwood door'), lux(4, 'White', 'Painted', 'white', 'MDF door'), lux(5, 'Espresso', 'Stained', 'espresso', 'birch and hardwood door')] },
   { id: 'front', t: 'Drawer front', info: 'front', row: 1, pics: 1, opts: [
    { id: 'std', b: 'Slab', s: 'Standard', imgf: f => 'cnc-2d2-std-' + f + '.webp', c: 1 }, { id: '5p', b: '5-piece', s: 'Matches the door. Upgrade, priced per cabinet.', imgf: f => 'cnc-2d2-5p-' + f + '.webp', c: 1, upgrade: 1 }] },
   ...CNC_BOX(f => 'toe-std-' + f + '.webp')
  ],
  glen: [
   { id: 'build', t: 'Assembled', row: 1, opts: [{ id: 'asm', b: 'Assembled', s: 'Ships in 5–7 weeks. Built at the factory.', info: 'asm', lead: '5–7 weeks' }] },
-  { id: 'door', t: 'Door style and color', door: 1, spec: [['Style', 'Glencove shaker'], ['Frame (stiles and rails)', '2-1/2" wide'], ['Overlay', 'Full, 1/4" reveal']], opts: [
-   glen(7, 'Saddle', 'Stained', 'saddle', 'Birch and hardwood door', VEN, '#8b5a2b'), glen(6, 'Sleek White', 'Painted', 'sleek', 'MDF door', 'MDF', '#efeadb')] },
+  { id: 'door', t: 'Door Style Specifications', short: 'Door style', door: 1, opts: [
+   glen(7, 'Saddle', 'Stained', 'saddle', 'birch and hardwood door', '#8b5a2b'), glen(6, 'Sleek White', 'Painted', 'sleek', 'MDF door', '#efeadb')] },
   { id: 'front', t: 'Drawer front', fixed: '5-piece shaker, matches your door. Included.', sum: '5-piece, matches door' },
   ...CNC_BOX(() => 'toe-std-white.webp')
  ],
  amer: [
   { id: 'build', t: 'Assembled or flat-pack', row: 1, opts: [{ id: 'flat', b: 'Flat-pack', s: 'Ships in 1–2 weeks. You put it together.', info: 'flat', lead: '1–2 weeks' }, { id: 'asm', b: 'Assembled', s: 'Ships in 2–3 weeks. Built before it ships.', info: 'asm', lead: '2–3 weeks' }] },
-  { id: 'door', t: 'Door style and color', door: 1, spec: [['Style', 'Loveland shaker'], ['Frame (stiles and rails)', '3" wide'], ['Overlay', 'Full, 1/4" reveal']], opts: [
+  { id: 'door', t: 'Door Style Specifications', short: 'Door style', door: 1, opts: [
    amer(45, 'Modern White', 'white', '#F2F0EB'), amer(46, 'Vert Green', 'green', '#7E8F7E'), amer(47, 'Ocean Blue', 'blue', '#3E5573'), amer(49, 'Misty Grey', 'misty', '#CFC6BB')] },
   { id: 'front', t: 'Drawer front', fixed: '5-piece shaker, matches your door. Included.', sum: '5-piece, matches door' },
   { id: 'interior', t: 'Interior', fixed: 'White interior. Included.', sum: 'White' },
@@ -80,20 +78,18 @@ const SPECS = {
  ],
  s3: [
   { id: 'build', t: 'Assembled or flat-pack', row: 1, opts: [{ id: 'flat', b: 'Flat-pack', s: 'Ships in 1–2 weeks. You put it together.', info: 'flat', lead: '1–2 weeks' }, { id: 'asm', b: 'Assembled', s: 'Ships in 2–3 weeks. Built before it ships.', info: 'asm', lead: '2–3 weeks' }] },
-  { id: 'door', t: 'Door style and color', door: 1, spec: [['Aspen', 'Flat slab, no frame'], ['Vail', 'Slim shaker'], ['Overlay', 'Frameless, full overlay']], opts: [
-   { id: 'aspen-lo', finish: 18, b: 'Aspen · Light Oak', s: 'Slab door', mat: TFL, img: 'sw-lightoak.webp', sw: 'sw-lightoak.webp', facts: [['Style', 'Aspen flat slab, no frame'], ['Finish', 'Light Oak wood grain'], ['Door material', TFL], ['Overlay', 'Frameless, full overlay']], nb: SAMPLE },
-   { id: 'aspen-wal', finish: 48, b: 'Aspen · Walnut', s: 'Slab door', mat: TFL, hex: '#5b3a26', facts: [['Style', 'Aspen flat slab, no frame'], ['Finish', 'Walnut wood grain'], ['Door material', TFL], ['Overlay', 'Frameless, full overlay']], nb: 'The color sample photo is on its way.' },
-   { id: 'aspen-hz', finish: 21, b: 'Aspen · Horizon', s: 'Slab door', mat: TFL, img: 'sw-horizon.webp', sw: 'sw-horizon.webp', facts: [['Style', 'Aspen flat slab, no frame'], ['Finish', 'Horizon wood grain'], ['Door material', TFL], ['Overlay', 'Frameless, full overlay']], nb: SAMPLE },
-   { id: 'vail-st', finish: 22, b: 'Vail · Strata', s: 'Slim shaker', mat: TFL, img: 'sw-strata-slim-lg.webp', lg: 'sw-strata-slim-lg.webp', sw: 'sw-strata-slim.webp', facts: [['Style', 'Vail slim shaker'], ['Finish', 'Strata wood grain'], ['Door material', TFL], ['Overlay', 'Frameless, full overlay']] }] },
-  { id: 'front', t: 'Drawer front', fixed: 'Matches your door style, slab on Aspen and slim shaker on Vail. Included.', sum: 'Matches door' },
-  { id: 'interior', t: 'Interior', row: 1, opts: [{ id: 'white', b: 'White melamine', s: 'Standard.', ph: 'Photo coming' }, { id: 'grey', b: 'Premium grey', s: 'Grey melamine inside. We\'ll confirm the price on your invoice.', ph: 'Photo coming' }] },
+  { id: 'door', t: 'Door Style Specifications', short: 'Door style', door: 1, opts: [
+   euro('aspen-lo', 18, 'Aspen', 'Light Oak', 'Slab door', 'aspen-lightoak', 'sw-lightoak.webp'), euro('aspen-wal', 48, 'Aspen', 'Walnut', 'Slab door', 'aspen-walnut', 'sw-walnut.webp'),
+   euro('aspen-hz', 21, 'Aspen', 'Horizon', 'Slab door', 'aspen-horizon', 'sw-horizon.webp'), euro('vail-st', 22, 'Vail', 'Strata', 'Slim shaker', 'vail-strata', 'sw-strata-slim.webp')] },
+  { id: 'front', t: 'Drawer front', fixed: 'Matches your door style.', sum: 'Matches door' },
+  { id: 'interior', t: 'Interior', row: 1, opts: [{ id: 'white', b: 'White melamine', s: 'Standard.' }, { id: 'grey', b: 'Premium grey', s: 'Grey melamine inside. We\'ll confirm the price on your invoice.' }] },
   { id: 'toe', t: 'Toe kick', fixed: 'Cabinets stand on adjustable legs behind a 4-1/2" toe kick board (TK8, 8 ft). Your quote works out how many boards you need.', sum: 'Legs + toe kick board', imgs: [['s3-1d.webp', 'Adjustable legs under the box']] },
-  { id: 'drawer', t: 'Drawer system', row: 1, opts: [{ id: 'steel', b: 'Double-wall steel', s: 'Soft-close full-extension runners rated 110 lb.', ph: 'Photo coming' }, { id: 'ply', b: 'Plywood drawers', s: 'Soft-close. Lower price.', ph: 'Photo coming' }] }
+  { id: 'drawer', t: 'Drawer system', row: 1, opts: [{ id: 'steel', b: 'Double-wall steel', s: 'Soft-close full-extension runners rated 110 lb.' }, { id: 'ply', b: 'Plywood drawers', s: 'Soft-close. Lower price.' }] }
  ]
 };
 const INFO = {
- asm: ['Assembled', 'Your cabinets arrive already built. Doors, drawers and hinges are on.', ['Quickest to install: carry it in, set it and level it.', 'Boxes are bulky, so plan room to receive and store them.', 'Takes longer to arrive than flat-pack.']],
- flat: ['Flat-pack', 'Your cabinets arrive as parts in flat boxes, and you put each one together before installing it.', ['It\'s the same line and door style as assembled.', 'Usually arrives sooner and is easier to carry and store.', 'Allow time to build each cabinet, or have your installer do it.', 'CNC\'s modifications, such as a flush toe kick, are only available on assembled cabinets.']],
+ asm: ['Assembled Option', 'Your cabinets arrive already built. Doors, drawers and hinges are on.', ['Quickest to install: move them in, set them and level them.', 'Boxes are bulky, so plan room to receive and store them.', 'Takes longer to arrive than flat-pack.'], '', 1],
+ flat: ['Flat-pack Option', 'Your cabinets arrive as parts in flat boxes, and you put each one together before installing it.', ['It\'s the same line and door style as assembled.', 'Arrives sooner and is easier to move and store.', 'Allow time to build each cabinet, or have your installer do it.', 'CNC\'s modifications are only available on assembled cabinets.', 'Shipping costs are less but negated because you need to pay someone to assemble them on site.'], '', 1],
  front: ['Slab or 5-piece drawer fronts', 'This is the face of each drawer.', ['Slab is one flat piece. It\'s the standard, and it\'s easy to wipe clean.', '5-piece has a frame and center panel, so the drawers match your shaker doors.']],
  toe: ['What is a toe kick?', 'It\'s the low, set-back space at the bottom of a base cabinet that gives your feet room when you stand at the counter.', ['Standard is 4-1/2" tall and set back 3".', 'Flush removes the setback, so the base looks more like furniture.', 'Deeper recessed sets it back up to 6".', 'Cut off removes it, for when you\'re building your own base or using legs.'], 'toe-std-harvest.webp']
 };
@@ -115,7 +111,7 @@ try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}'));
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} touch(); }
 const cards = {};                       // per family on the cabinets page: { pid, qty, mods:{id:1}, sizes:{id:'9″'} }
 let A = { signed_in: false }, bot = null, after = null, past = {}, applying = false, busyNow = false;   // who's signed in; the robot check; where to go after Start
-let step = 1, find = '', height = '', startMsg = '', specMsg = '', shown = 12, quiet = false, ready = false;
+let review = false, step = 1, find = '', height = '', startMsg = '', specMsg = '', shown = 12, quiet = false, ready = false;
 const D = { fam: {}, bySlug: {}, byFam: {}, prod: {}, offer: {}, fin: {}, style: {}, mods: {}, rules: {}, photos: [] };
 
 const grp = id => SPECS[S.maker].find(g => g.id === id);
@@ -159,7 +155,8 @@ function load() {
   const sold = new Set(r[3].filter(o => o.upgrade_id == null).map(o => o.door_style_id));
   Object.keys(SPECS).forEach(k => {
    const g = SPECS[k].find(x => x.id === 'door'); g.opts = g.opts.filter(o => { const sid = D.fin[o.finish].door_style_id; return D.style[sid] && sold.has(sid); });
-   if (k === 'amer') MAKERS.amer.facts.find(f => f[0] === 'Finishes')[1] = g.opts.map(o => o.b).join(', ');   // Misty Grey shows once it's in the catalog
+   if (k === 'amer') MAKERS.amer.facts.find(f => f[0] === 'Finishes')[1] = g.opts.map(o => o.b).join(', ');   // only the colors that are on in the catalog
+   if (k === 'amer' && !g.opts.some(o => o.id === 'blue')) MAKERS.amer.img = 'room-american-white.webp';   // the usual picture is a blue kitchen
    if (g.opts.length) return;
    delete SPECS[k]; delete MAKERS[k]; if (SOON_AS[k]) SOON.unshift(SOON_AS[k]);
   });
@@ -275,7 +272,7 @@ function go(n, how) {
  if (n > 1 && !canShop()) { after = after || n; n = 1; }
  if ((n === 3 || n === 4) && !S.maker) n = 2;
  if (n > 1) after = null;
- step = n; startMsg = n === 1 && after ? (S.q ? 'Sign in to open your saved quote.' : 'Fill out steps 1 and 2 to start picking cabinets.') : ''; specMsg = '';
+ step = n; review = false; startMsg = n === 1 && after ? (S.q ? 'Sign in to open your saved quote.' : 'Fill out steps 1 and 2 to start picking cabinets.') : ''; specMsg = '';
  $('quoteview').hidden = false; $('doneview').hidden = true;
  if (how !== 'pop') history[how === 'replace' ? 'replaceState' : 'pushState'](null, '', urlFor(n));
  render(); window.scrollTo(0, 0); save();
@@ -396,7 +393,7 @@ function makers() {
  $('makers').innerHTML = Object.entries(MAKERS).map(([id, m]) => `<button type="button" class="maker" data-maker="${id}" aria-pressed="${S.maker === id}">
   <img src="${IMG + m.img}" alt="${esc(fullName(id))} kitchen"><div class="in"><span class="ppt">${level(m.level)}</span><h3 class="${m.vendor === 2 ? 's3' : ''}">${esc(m.name)}</h3><div class="mline">${esc(m.line)}</div><dl class="lead"><h4>Lead time</h4>${m.lead.map(l => `<dt>${l[0]}</dt><dd>${l[1]}</dd>`).join('')}</dl><p>${esc(m.blurb)}</p>
   <dl class="facts">${m.facts.map(f => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl><div class="pick">${S.maker === id ? '✓ Selected' : 'Choose ' + esc(fullName(id))}</div></div></button>`).join('') +
-  `<h3 class="soonh">Coming soon</h3><div class="soon">${SOON.map(([n, l, pic]) => `<div>${pic ? `<img src="${IMG + pic}" alt="" loading="lazy">` : '<div class="nopic">Picture coming</div>'}<b>${esc(n)}</b><span>${level(l)}</span></div>`).join('')}</div>`;
+  `<h3 class="soonh">Coming soon</h3><div class="soon">${SOON.map(([n, l, pic]) => `<div><img src="${IMG + pic}" alt="" loading="lazy"><b>${esc(n)}</b><span>${level(l)}</span></div>`).join('')}</div>`;
  $('to3').disabled = !S.maker;
 }
 function setMaker(id) {
@@ -413,19 +410,21 @@ function specs() {
  $('specgrps').innerHTML = SPECS[S.maker].map(g => {
   let body;
   if (g.fixed) body = `<div class="std">${esc(g.fixed)}</div>${g.imgs ? `<div class="opts">${g.imgs.map(([i, c]) => `<figure class="fx"><img src="${IMG + i}" alt="" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>` : ''}`;
-  else body = `${g.spec ? `<div class="dspec">${g.spec.map(x => `<span>${esc(x[0])}: <b>${esc(x[1])}</b></span>`).join('')}</div>` : ''}<div class="opts ${g.row ? 'row' : ''} ${g.door ? 'doors' : ''} ${g.pics ? 'pics' : ''}">${g.opts.map(o => {
+  else body = `<div class="opts ${g.row ? 'row' : ''} ${g.door ? 'doors' : ''} ${g.pics ? 'pics' : ''}">${g.opts.map(o => {
    const src = o.img || (o.imgf ? o.imgf(f) : null);
-   const pic = src ? `<img src="${IMG + src}" alt="" class="${o.c ? 'c' : ''}">` : (o.hex ? `<div class="ph" style="background:${o.hex}">Sample photo coming</div>` : (o.ph ? `<div class="ph none">${esc(o.ph)}</div>` : ''));
-   return `<div class="optw"><button type="button" class="opt" data-spec="${g.id}" data-val="${o.id}" aria-pressed="${S.spec[g.id] === o.id}" ${o.mods && flatCnc() ? 'disabled' : ''}>${pic}<b>${esc(o.b)}</b>${o.mat ? `<span class="mat">${esc(o.mat)}</span>` : ''}<span>${esc(o.s)}</span></button>${g.door ? `<button type="button" class="i" data-seedoor="${o.id}" aria-label="See ${esc(o.b)} larger, with specs"></button>` : o.info ? `<button type="button" class="i" data-info="${o.info}" aria-label="What does ${esc(o.b)} mean?"></button>` : ''}</div>`;
+   const pic = src ? `<img src="${IMG + src}" alt="" class="${o.c ? 'c' : ''}">` : (o.hex ? `<div class="ph" style="background:${o.hex}"></div>` : '');
+   return `<div class="optw"><button type="button" class="opt" data-spec="${g.id}" data-val="${o.id}" aria-pressed="${S.spec[g.id] === o.id}" ${o.mods && flatCnc() ? 'disabled' : ''}>${pic}<b>${esc(o.b)}</b><span>${esc(o.s)}</span></button>${g.door ? `<button type="button" class="i" data-seedoor="${o.id}" aria-label="See ${esc(o.b)} larger, with specs"></button>` : o.info ? `<button type="button" class="i" data-info="${o.info}" aria-label="What does ${esc(o.b)} mean?"></button>` : ''}</div>`;
   }).join('')}</div>${flatCnc() && g.opts.some(o => o.mods) ? '<div class="needs">The other choices need assembled cabinets.</div>' : ''}${g.id === 'build' && specMsg ? `<div class="needs" role="status">${esc(specMsg)}</div>` : ''}`;
   return `<div class="grp"><h3><span>${esc(g.t)}${g.info ? `<button type="button" class="i in" data-info="${g.info}" aria-label="About ${esc(g.t.toLowerCase())}"></button>` : ''}</span>${g.fixed ? `<small>${g.extra ? 'Sold separately' : 'Included'}</small>` : ''}</h3>${body}</div>`;
  }).join('');
- $('sumdl').innerHTML = summary().map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('') + `<dt>Lead time</dt><dd><b>${esc(leadNow())}</b></dd>`;
+ $('s3').classList.toggle('alone', review);
+ // The case is shown here only: summary() is part of every saved quote, so adding to it would mark them all as changed.
+ $('sumdl').innerHTML = [...summary(), ['Case construction', MAKERS[S.maker].box]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('') + `<dt>Lead time</dt><dd><b>${esc(leadNow())}</b></dd>`;
  $('samp3').innerHTML = sampBox();
 }
 function summary() {
  const m = MAKERS[S.maker];
- return [['Maker', m.name + ' · ' + m.line]].concat(SPECS[S.maker].map(g => [g.id === 'build' ? 'Build' : g.t.replace(' and color', ''), g.opts ? opt(g.id).b : g.sum || 'Included']));
+ return [['Maker', m.name + ' · ' + m.line]].concat(SPECS[S.maker].map(g => [g.id === 'build' ? 'Build' : g.short || g.t, g.opts ? opt(g.id).b : g.sum || 'Included']));
 }
 function setSpec(id, val) {
  if (id === 'door' && DL.cart.lines().some(l => l.type !== 'product')) {
@@ -472,10 +471,10 @@ async function orderSample(saved) {
 // ---------- pop-ups ----------
 const dlg = $('dlg');
 function openD(html, sm) { dlg.className = sm ? 'sm' : ''; dlg.innerHTML = '<div class="dl"><button type="button" class="x" data-close aria-label="Close">×</button>' + html + '</div>'; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
-function info(k) { const x = INFO[k]; openD(`<h3 id="dlgt">${esc(x[0])}</h3>${x[3] ? `<img class="infopic" src="${IMG + x[3]}" alt="">` : ''}<p>${esc(x[1])}</p><ul>${x[2].map(t => `<li>${esc(t)}</li>`).join('')}</ul>`, 1); }
+function info(k) { const x = INFO[k]; openD(`<h3 id="dlgt">${esc(x[0])}</h3>${x[3] ? `<img class="infopic" src="${IMG + x[3]}" alt="">` : ''}<p>${esc(x[1])}</p><ul>${x[2].map(t => `<li>${esc(t)}</li>`).join('')}</ul>${x[4] ? '<p>See <b>Shipping &amp; Receiving Cabinets</b> in our <a href="/resources/" target="_blank" rel="noopener">Resources</a> tab for more info.</p>' : ''}`, 1); }
 function doorD(id) {
  const os = grp('door').opts, i = os.findIndex(o => o.id === id), o = os[i], pic = o.lg || o.img, m = MAKERS[S.maker];
- openD(`<div class="dbig">${pic ? `<img src="${IMG + pic}" alt="${esc(o.b)} door">` : `<div class="ph" style="background:${o.hex}">Sample photo coming</div>`}<div><h3 id="dlgt">${esc(o.b)}</h3><p class="mute">${esc(m.name)} · ${esc(m.line)}</p><dl class="facts">${o.facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>${o.nb ? `<p class="small mute">${esc(o.nb)}</p>` : ''}<p class="small mute">Screens change colors. Order a sample door to see the real finish.</p><button type="button" class="btn gold" data-usedoor="${o.id}">${S.spec.door === o.id ? '✓ Your door. Close' : 'Choose this door'}</button><div class="nav2"><button type="button" class="btn" data-seedoor="${os[(i + os.length - 1) % os.length].id}">‹ Previous</button><button type="button" class="btn" data-seedoor="${os[(i + 1) % os.length].id}">Next ›</button></div></div></div>`);
+ openD(`<div class="dbig"><div>${pic ? `<img src="${IMG + pic}" alt="${esc(o.b)} door">` : `<div class="ph" style="background:${o.hex}"></div>`}<p class="small mute">Images are considered a general representation. The sample door you order may be slightly different than the computer image.${o.nb ? ' ' + esc(o.nb) : ''}</p></div><div><h3 id="dlgt">${esc(o.b)}</h3><p class="mute">${esc(m.name)} · ${esc(m.line)}</p><dl class="facts">${o.facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl><button type="button" class="btn gold" data-usedoor="${o.id}">${S.spec.door === o.id ? '✓ Your door. Close' : 'Choose this door'}</button><div class="nav2"><button type="button" class="btn" data-seedoor="${os[(i + os.length - 1) % os.length].id}">‹ Previous</button><button type="button" class="btn" data-seedoor="${os[(i + 1) % os.length].id}">Next ›</button></div></div></div>`);
 }
 
 // ---------- cabinets ----------
@@ -553,7 +552,7 @@ function picture(f, p) {
   const shot = S.view === 'photo' ? get('render') : null, row = shot || get('lineart') || get('drawing');
   if (row) {
    const other = shot && shot.finish_id && shot.finish_id !== door().finish && D.fin[shot.finish_id];
-   const tag = shot ? (other ? 'Shown in ' + other.name : finName()) + (five ? (shot.view === '5p' ? ' · 5-piece' : ' · slab shown') : '') : (S.view === 'photo' ? 'Photo coming · ' : '') + 'CNC drawing';
+   const tag = shot ? (other ? 'Shown in ' + other.name : finName()) + (five ? (shot.view === '5p' ? ' · 5-piece' : ' · slab shown') : '') : 'CNC drawing';
    return `<div class="pic ${shot ? '' : 'dr'}"><div data-photo="${esc(row.storage_path)}"${lineArt(row.storage_path)} role="img" aria-label="${cap}"><span class="mute small">Loading picture…</span></div><span class="tag">${esc(tag)}</span><button type="button" class="zoom" data-zoom="${esc(row.storage_path)}" data-cap="${cap}" aria-label="See ${cap} larger"></button></div>`;
   }
  }
@@ -566,7 +565,9 @@ function picture(f, p) {
  }
  if (local) return `<div class="pic dr"><img src="${IMG + local}.webp" alt="${cap} drawing" loading="lazy"><span class="tag">Manufacturer drawing</span>${sw}</div>`;
  if (p.kind === 'cabinet' && p.width) return `<div class="pic dr"><div class="draw">${DL.kitchen.cabinet({ room: p.room_type, medicine: /medicine/i.test(p.subtype || ''), w: p.width, h: p.height || 30, doors: p.doors || 0, drawers: p.drawers || 0, hex: D.fin[o.finish].swatch_hex || '#cfc8bd' })}</div><span class="tag">Simple sketch</span>${sw}</div>`;
- return `<div class="pic"><span class="mute small">Picture coming</span>${sw}</div>`;
+ if (catOf(f) === 'Accessories') return '';   // not made in the door's finish
+ // Trim, panels and the like have no picture of their own, so show the finish they come in.
+ return `<div class="pic" style="background:${o.sw ? `url(${IMG + o.sw}) center/cover` : D.fin[o.finish].swatch_hex || o.hex}"><span class="tag">${esc(finName())}</span></div>`;
 }
 function cardHtml(f) {
  const c = card(f), p = D.prod[c.pid], ps = inLook(f), ax = axesOf(f), o = offerOf(p, styleId()), m = MAKERS[S.maker];
@@ -587,10 +588,11 @@ function cardHtml(f) {
    }).join('')).join('')}</details>`;
   }
  }
- return `<article class="fam" data-card="${f.id}">${picture(f, p)}
+ const pic = picture(f, p);
+ return `<article class="fam${pic ? '' : ' plain'}" data-card="${f.id}">${pic}
   <div><h3>${esc(f.name)}</h3><div class="mute small">${esc(m.short || m.name + ' ' + m.line)} · Item <b>${esc(p.mfg_sku)}</b>${p.width && p.kind === 'cabinet' ? ` · ${p.width}" wide${p.height ? ' × ' + p.height + '" high' : ''}` : ''}</div>
    ${choose}${good.length ? `<div class="good"><b>Good to know</b><ul>${good.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}${mods}</div>
-  <div class="buy"><div class="price ${price == null ? 'soonprice' : ''}">${price == null ? DL.prices.COMING_SOON : DL.formatMoney(price)}${price == null ? '<small>We price your list when you send it.</small>' : '<small>Your Design Lab price, each.</small>'}</div>
+  <div class="buy"><div class="price ${price == null ? 'soonprice' : ''}">${price == null ? 'Priced with your quote' : DL.formatMoney(price)}${price == null ? '<small>We price your list when you send it.</small>' : '<small>Your Design Lab price, each.</small>'}</div>
    <div class="qty"><button type="button" data-q="-1" data-fam="${f.id}" aria-label="Fewer">−</button><span>${c.qty}</span><button type="button" data-q="1" data-fam="${f.id}" aria-label="More">+</button></div>
    <button type="button" class="btn gold" data-add="${f.id}">Add to quote</button><div class="added">${esc(c.msg || c.added || '')}</div></div></article>`;
 }
@@ -885,6 +887,7 @@ page.addEventListener('click', e => {
  else if (t.id === 'roomok') { const v = (dlg.querySelector('input').value || '').trim().slice(0, 30), l = dlg.querySelector('[data-forline]').dataset.forline; dlg.close(); if (v) { const have = [...new Set(S.rooms.concat(ROOMS))].find(x => x.toLowerCase() === v.toLowerCase()) || v; roomFor(l, have); } }
  else if (d.maker) setMaker(d.maker);
  else if (d.fresh) { dlg.close(); DL.cart.clear(); S.maker = d.fresh; S.spec = defSpec(d.fresh); S.cat = 'Base'; save(); render(); }
+ else if (t.id === 'reviewbtn') { review = true; history.pushState(null, '', urlFor(3)); render(); window.scrollTo(0, 0); $('sumt').focus({ preventScroll: true }); }
  else if (d.info) info(d.info);
  else if (d.seedoor) doorD(d.seedoor);
  else if (d.usedoor) { dlg.close(); setSpec('door', d.usedoor); }
