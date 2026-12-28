@@ -36,7 +36,7 @@ const MAKERS = {
  glen: { name: 'CNC Cabinetry', line: 'Glencove Series', short: 'CNC Glencove', vendor: 1, img: 'room-glencove.webp', level: 1, lead: [['Assembled', '5–7 weeks']], blurb: 'The same classic shaker with full overlay doors and matching 5-piece drawer fronts.',
   facts: [['Door', 'Shaker with a 2-1/2" wide frame (stiles and rails)'], ['Door material', 'Birch or hardwood when stained, MDF when painted'], ['Overlay', 'Full, 1/4" of cabinet frame shows'], ['Box', '1/2" plywood, light maple interior'], ['Drawers', '5/8" solid wood dovetail, full-extension soft-close undermount glides'], ['Finishes', 'Saddle, Sleek White']] },
  amer: { name: 'STRUCTURE|3', line: 'American Series', vendor: 2, img: 'room-american.webp', level: 1, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'A painted shaker on a framed, all-plywood cabinet, with full overlay doors.',
-  facts: [['Door', 'Loveland shaker with a 3" wide frame (stiles and rails)'], ['Door material', 'Painted HDF'], ['Overlay', 'Full, 1/4" of cabinet frame shows'], ['Box', '1/2" plywood, white interior'], ['Drawers', 'Solid wood dovetail, full-extension soft-close undermount glides'], ['Finishes', 'White, Green and Blue paint']] },
+  facts: [['Door', 'Loveland shaker with a 3" wide frame (stiles and rails)'], ['Door material', 'Painted HDF'], ['Overlay', 'Full, 1/4" of cabinet frame shows'], ['Box', '1/2" plywood, white interior'], ['Drawers', 'Solid wood dovetail, full-extension soft-close undermount glides'], ['Finishes', 'Painted']] },
  s3: { name: 'STRUCTURE|3', line: 'Euro Series', vendor: 2, img: 'room-s3.webp', level: 2, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'Frameless European style cabinets with clean slab and slim shaker doors in wood grain ' + TFL + '.',
   facts: [['Overlay', 'Doors and drawer fronts cover 99% of the face of the cabinet'], ['Box', '3/4" frameless eucalyptus plywood with 2 interior melamine colors (White and Grey)'], ['Drawers', 'White double-wall steel with undermount full-extension soft-close guides'], ['Door', 'Aspen flat slab, or Vail slim shaker'], ['Door material', TFL]] }
 };
@@ -72,7 +72,7 @@ const SPECS = {
  amer: [
   { id: 'build', t: 'Assembled or flat-pack', row: 1, opts: [{ id: 'flat', b: 'Flat-pack', s: 'Ships in 1–2 weeks. You put it together.', info: 'flat', lead: '1–2 weeks' }, { id: 'asm', b: 'Assembled', s: 'Ships in 2–3 weeks. Built before it ships.', info: 'asm', lead: '2–3 weeks' }] },
   { id: 'door', t: 'Door style and color', door: 1, spec: [['Style', 'Loveland shaker'], ['Frame (stiles and rails)', '3" wide'], ['Overlay', 'Full, 1/4" reveal']], opts: [
-   amer(45, 'White', 'white', '#F2F0EB'), amer(46, 'Green', 'green', '#7E8F7E'), amer(47, 'Blue', 'blue', '#3E5573')] },
+   amer(45, 'Modern White', 'white', '#F2F0EB'), amer(46, 'Vert Green', 'green', '#7E8F7E'), amer(47, 'Ocean Blue', 'blue', '#3E5573'), amer(49, 'Misty Grey', 'misty', '#CFC6BB')] },
   { id: 'front', t: 'Drawer front', fixed: '5-piece shaker, matches your door. Included.', sum: '5-piece, matches door' },
   { id: 'interior', t: 'Interior', fixed: 'White interior. Included.', sum: 'White' },
   { id: 'toe', t: 'Toe kick', fixed: 'Toe kick boards (TK8) come in 8 ft lengths. Add the number you need from the Trim list.', sum: 'Toe kick board, sold separately', extra: 1 },
@@ -98,7 +98,7 @@ const INFO = {
  toe: ['What is a toe kick?', 'It\'s the low, set-back space at the bottom of a base cabinet that gives your feet room when you stand at the counter.', ['Standard is 4-1/2" tall and set back 3".', 'Flush removes the setback, so the base looks more like furniture.', 'Deeper recessed sets it back up to 6".', 'Cut off removes it, for when you\'re building your own base or using legs.'], 'toe-std-harvest.webp']
 };
 // [name, price level, picture]. Glencove joins this list by itself while it's switched off in the catalog.
-const SOON = [['STRUCTURE|3 Closets', 2, 'soon-closets.webp'], ['CNC Dover', 1, 'soon-dover-md.webp'], ['CNC Broadway', 3, 'soon-broadway-md.webp'], ['STRUCTURE|3 Denver', 3, ''], ['CNC Versailles+', 5, 'soon-versailles-md.webp'], ['CNC Sydney+', 5, 'soon-sydney-md.webp']];
+const SOON = [['STRUCTURE|3 Closets', 2, 'soon-closets.webp'], ['CNC Dover', 1, 'soon-dover-md.webp'], ['CNC Broadway', 3, 'soon-broadway-md.webp'], ['STRUCTURE|3 Denver', 3, 'soon-denver-md.webp'], ['CNC Versailles+', 5, 'soon-versailles-md.webp'], ['CNC Sydney+', 5, 'soon-sydney-md.webp']];
 const SOON_AS = { glen: ['CNC Glencove', 1, 'door-glencove-saddle-md.webp'] };
 const ROOMS = ['Kitchen', 'Bathroom', 'Laundry', 'Closet', 'Garage'];
 const CATS = ['Base', 'Sink', 'Corner', 'Specialty', 'Wall', 'Tall', 'Bath vanities', 'Panels and fillers', 'Trim', 'Accessories'];
@@ -159,6 +159,7 @@ function load() {
   const sold = new Set(r[3].filter(o => o.upgrade_id == null).map(o => o.door_style_id));
   Object.keys(SPECS).forEach(k => {
    const g = SPECS[k].find(x => x.id === 'door'); g.opts = g.opts.filter(o => { const sid = D.fin[o.finish].door_style_id; return D.style[sid] && sold.has(sid); });
+   if (k === 'amer') MAKERS.amer.facts.find(f => f[0] === 'Finishes')[1] = g.opts.map(o => o.b).join(', ');   // Misty Grey shows once it's in the catalog
    if (g.opts.length) return;
    delete SPECS[k]; delete MAKERS[k]; if (SOON_AS[k]) SOON.unshift(SOON_AS[k]);
   });
