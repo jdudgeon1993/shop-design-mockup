@@ -18,10 +18,9 @@ window.DL_RESOURCES = {
     categories: [
         { id: 'field-guides', title: 'Field Guides', series: 'Field Guide', blurb: 'Our brochures: ideas, materials and finished spaces to flip through.' },
         { id: 'lab-books', title: 'Lab Books', series: 'Lab Book', blurb: 'Every Curated Collection, with its drawing, specs and notes.' },
-        { id: 'lab-notes', title: 'Lab Notes', series: 'Lab Notes', soon: true, blurb: 'The practical side: caring for your cabinets, warranties, measuring and specs.',
+        { id: 'lab-notes', title: 'Lab Notes', series: 'Lab Notes', blurb: 'The practical side: caring for your cabinets, warranties, measuring and specs.',
           topics: [
               { title: 'Planning & Measuring', blurb: 'How to measure your space and plan your layout.' },
-              { title: 'Shipping & Receiving Cabinets', blurb: 'What to expect on delivery day, for flat-pack and assembled cabinets.' },
               { title: 'Care & Warranty', blurb: 'Caring for your cabinets, and what each line’s warranty covers.' },
               { title: 'Spec Sheets', blurb: 'Sizes, construction and options for designers and contractors.' }
           ] }
