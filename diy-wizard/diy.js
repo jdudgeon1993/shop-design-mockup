@@ -135,7 +135,7 @@ const leadNow = () => { const o = opt('build'); return o.b + ', ' + o.lead; };
 function load() {
  const styles = [], all = (t, cols, more) => DL.fetchAll((a, b) => more(sb.from(t).select(cols)).range(a, b));
  const optIds = [].concat(...Object.values(SPECS).map(gs => gs.find(g => g.id === 'door').opts.map(o => o.finish)));
- return sb.from('finishes').select('id,code,name,swatch_hex,door_style_id').in('id', optIds).eq('is_active', true).then(r => {
+ return sb.from('finishes').select('id,code,name,swatch_hex,door_style_id,price_pending').in('id', optIds).eq('is_active', true).then(r => {
   if (r.error) throw r.error;
   r.data.forEach(f => { D.fin[f.id] = f; if (!styles.includes(f.door_style_id)) styles.push(f.door_style_id); });
   // A finish switched off in the catalog drops out of DIY by itself.
@@ -160,6 +160,7 @@ function load() {
   const sold = new Set(r[3].filter(o => o.upgrade_id == null).map(o => o.door_style_id));
   Object.keys(SPECS).forEach(k => {
    const g = SPECS[k].find(x => x.id === 'door'); g.opts = g.opts.filter(o => { const sid = D.fin[o.finish].door_style_id; return D.style[sid] && sold.has(sid); });
+   g.opts.forEach(o => { if (D.fin[o.finish].price_pending) o.s += '. Price confirmed by our team.'; });   // sold, but we don't have this color's price yet
    if (k === 'amer') MAKERS.amer.facts.find(f => f[0] === 'Finishes')[1] = g.opts.map(o => o.b).join(', ');   // only the colors that are on in the catalog
    if (k === 'amer' && !g.opts.some(o => o.id === 'blue')) MAKERS.amer.img = 'room-american-white.webp';   // the usual picture is a blue kitchen
    if (g.opts.length) return;
@@ -226,7 +227,7 @@ function dress(l) {
  l.own_mods = (l.own_mods || []).filter(id => own.some(m => m.modification_id === id));
  l.modification_ids = l.own_mods.concat(spec);
  const mods = l.modification_ids.map(id => D.mods[p.id].find(m => m.modification_id === id));
- const parts = [l.upgrade_id ? o.up[l.upgrade_id] : o.base].concat(mods.map(m => m.price));
+ const parts = [D.fin[l.finish_id].price_pending ? null : l.upgrade_id ? o.up[l.upgrade_id] : o.base].concat(mods.map(m => m.price));
  const f = D.fam[p.family_id], fixed = sideOf(p);
  if (fixed && p.hinge === 'L/R required') l.hinge_side = fixed;
  l.display = {
@@ -577,7 +578,7 @@ function picture(f, p) {
 function cardHtml(f) {
  const c = card(f), p = D.prod[c.pid], ps = inLook(f), ax = axesOf(f), o = offerOf(p, styleId()), m = MAKERS[S.maker];
  const up = (opt('front') || {}).upgrade, extra = Object.keys(c.mods).map(Number).concat(specMods(p)).map(id => D.mods[p.id].find(x => x.modification_id === id)).filter(Boolean);
- const parts = [up && up in o.up ? o.up[up] : o.base].concat(extra.map(x => x.price)), price = parts.some(x => x == null) ? null : parts.reduce((a, x) => a + x, 0);
+ const parts = [D.fin[door().finish].price_pending ? null : up && up in o.up ? o.up[up] : o.base].concat(extra.map(x => x.price)), price = parts.some(x => x == null) ? null : parts.reduce((a, x) => a + x, 0);
  const good = goodToKnow(p);
  const choose = ax === null ? `<select class="pickitem" data-item="${f.id}" aria-label="${esc(f.name)} item">${ps.map(x => `<option value="${x.id}" ${x === p ? 'selected' : ''}>${esc(x.mfg_sku)} · ${esc(x.description || f.name)}</option>`).join('')}</select>`
   : ax.map(a => `<div class="ax"><span>${a[1]}</span><div class="widths" role="group" aria-label="${a[1]}">${axVals(ps, a).map((v, i) => `<button type="button" class="w" data-fam="${f.id}" data-ax="${a[0]}" data-i="${i}" aria-pressed="${a[2](p) === v}">${esc(axText(a[0], v))}</button>`).join('')}</div></div>`).join('');
