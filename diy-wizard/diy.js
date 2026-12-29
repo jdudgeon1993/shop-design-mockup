@@ -24,19 +24,22 @@ const says = (style, finish) => [['Door style', style], ['Finish', finish]];
 const lux = (id, b, s, key, mat) => ({ id: key, finish: id, b, s, img: 'door-luxor-' + key + '-md.webp', lg: 'door-luxor-' + key + '-lg.webp', facts: says('Luxor shaker w/Soft Close Hinges', b + ': ' + s + ', ' + mat) });
 const glen = (id, b, s, key, mat, hex) => ({ id: key, finish: id, b, s, hex, img: 'door-glencove-' + key + '-md.webp', lg: 'door-glencove-' + key + '-lg.webp', facts: says('Glencove shaker w/Soft Close Hinges', b + ': ' + s + ', ' + mat) });
 const amer = (id, b, key, hex) => ({ id: key, finish: id, b, s: 'Painted', hex, img: 'door-american-' + key + '-md.webp', lg: 'door-american-' + key + '-lg.webp', facts: says('Loveland shaker', b + ': Painted, solid maple frame with an HDF center panel'), nb: 'Handles aren\'t included.' });
-const euro = (id, finish, style, color, s, key, sw) => ({ id, finish, b: style + ' · ' + color, s, img: 'door-' + key + '-md.webp', lg: 'door-' + key + '-lg.webp', sw, facts: says(style + ' w/Soft Close Hinges', color + ': ' + TFL + ' (TFL)') });
+// mat: what it's made of, when it isn't TFL.
+const euro = (id, finish, style, color, s, key, sw, mat) => ({ id, finish, b: style + ' · ' + color, s, img: 'door-' + key + '-md.webp', lg: 'door-' + key + '-lg.webp', sw, facts: says(style + ' w/Soft Close Hinges', color + ': ' + (mat || TFL + ' (TFL)')) });
 
 // finish / vendor / upgrade ids are the catalog's own.
 // The keys are saved inside customers' quotes, so never rename one. Each entry is one card on the Manufacturer step.
+const TALL = 'If you select slab drawer fronts, the bottom tall drawer fronts will come 5-piece automatically.';
 const MAKERS = {
- cnc: { name: 'CNC Cabinetry', line: 'Luxor Series', box: '.5" Framed Plywood', short: 'CNC Luxor', vendor: 1, img: 'room-cnc.webp', level: 1, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '5–7 weeks']], blurb: 'A classic shaker style, framed construction, five finishes.',
-  facts: [['Door', 'Shaker with a 2-1/2" wide frame (stiles and rails)'], ['Door material', 'Birch or hardwood when stained, MDF when painted'], ['Overlay', 'Semi-full, 1/2" of cabinet frame shows'], ['Box', '1/2" plywood, light maple interior'], ['Drawers', '5/8" solid wood dovetail, soft-close undermount glides'], ['Finishes', 'Smoky Grey, Misty Grey, Harvest, White, Espresso']] },
- glen: { name: 'CNC Cabinetry', line: 'Glencove Series', box: '.5" Framed Plywood', short: 'CNC Glencove', vendor: 1, img: 'room-glencove.webp', level: 1, lead: [['Assembled', '5–7 weeks']], blurb: 'The same classic shaker with full overlay doors and matching 5-piece drawer fronts.',
+ cnc: { name: 'CNC Cabinetry', line: 'Luxor Series', box: '.5" Framed Plywood', short: 'CNC Luxor', vendor: 1, img: 'room-cnc.webp', level: 1, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'A classic shaker style, Semi-Overlay framed construction, five finishes.',
+  facts: [['Door', 'Shaker with a 2-1/2" wide frame (stiles and rails)'], ['Door material', 'Birch or hardwood when stained, MDF when painted'], ['Overlay', 'Semi-Overlay, 1/2" of cabinet frame shows'], ['Box', '1/2" plywood, light maple interior'], ['Drawers', '5/8" solid wood dovetail, soft-close undermount glides'], ['Finishes', 'Smoky Grey, Misty Grey, Harvest, White, Espresso']],
+  note: 'Special note: Luxor is available with either slab or 5-piece drawer fronts. ' + TALL },
+ glen: { name: 'CNC Cabinetry', line: 'Glencove Series', box: '.5" Framed Plywood', short: 'CNC Glencove', vendor: 1, img: 'room-glencove.webp', level: 1, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'The same classic shaker with full overlay doors and matching 5-piece drawer fronts.',
   facts: [['Door', 'Shaker with a 2-1/2" wide frame (stiles and rails)'], ['Door material', 'Birch or hardwood when stained, MDF when painted'], ['Overlay', 'Full, 1/4" of cabinet frame shows'], ['Box', '1/2" plywood, light maple interior'], ['Drawers', '5/8" solid wood dovetail, full-extension soft-close undermount glides'], ['Finishes', 'Saddle, Sleek White']] },
  amer: { name: 'STRUCTURE|3', line: 'American Series', box: '.5" Framed Plywood', vendor: 2, img: 'room-american.webp', level: 1, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'All-Plywood Framed Cabinet, Full-Overlay Shaker Door, Painted Colors',
   facts: [['Door', 'Loveland shaker with a 3" wide frame (stiles and rails)'], ['Door material', 'Painted, solid maple frame with an HDF center panel'], ['Overlay', 'Full, 1/4" of cabinet frame shows'], ['Box', '1/2" plywood, white interior'], ['Drawers', 'Solid wood dovetail, full-extension soft-close undermount glides'], ['Finishes', 'Painted']] },
- s3: { name: 'STRUCTURE|3', line: 'Euro Series', box: '.75" Frameless Plywood', vendor: 2, img: 'room-s3.webp', level: 2, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'All-Plywood Frameless Cabinet, Full-Overlay Slab or Slim Shaker Door, ' + TFL + ' (TFL)',
-  facts: [['Door', 'Aspen flat slab, or Vail slim shaker'], ['Door material', TFL], ['Overlay', 'Doors and drawer fronts cover 99% of the face of the cabinet'], ['Box', '3/4" frameless eucalyptus plywood with 2 interior melamine colors (White and Grey)'], ['Drawers', 'White double-wall steel with undermount full-extension soft-close guides'], ['Finishes', 'Light Oak, Walnut, Horizon, Strata']] }
+ s3: { name: 'STRUCTURE|3', line: 'Euro Series', box: '.75" Frameless Plywood', vendor: 2, img: 'room-s3.webp', level: 2, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'All-Plywood Frameless Cabinet, Full-Overlay Slab or Slim Shaker Door, ' + TFL + ' (TFL) and Matte Acrylic',
+  facts: [['Door', 'Aspen flat slab, or Vail slim shaker'], ['Door material', TFL + ' (TFL), or Matte Acrylic for Bone'], ['Overlay', 'Doors and drawer fronts cover 99% of the face of the cabinet'], ['Box', '3/4" frameless eucalyptus plywood with 2 interior melamine colors (White and Grey)'], ['Drawers', 'White double-wall steel with undermount full-extension soft-close guides'], ['Finishes', 'Light Oak, Walnut, Horizon, Bone, Strata']] }
 };
 const isCnc = () => !!S.maker && MAKERS[S.maker].vendor === 1;
 const fullName = m => MAKERS[m].name + ' ' + MAKERS[m].line;
@@ -50,18 +53,19 @@ const CNC_BOX = toe => [
    { id: 'recess', b: 'Deeper recessed', s: 'Set back up to 6". Priced per base.', mods: [20], img: 'toe-recess.webp' }, { id: 'cut', b: 'Cut off', s: 'For your own base or legs. Priced per base.', mods: [17], img: 'toe-cut.webp' }] },
   { id: 'drawer', t: 'Drawer system', fixed: '5/8" solid wood dovetail drawers on soft-close undermount glides. Included on every cabinet.', imgs: [['spec-dovetail.webp', 'Dovetail drawer box'], ['spec-softclose.webp', 'Soft-close hinges and glides']] }
 ];
+const CNC_BUILD = { id: 'build', t: 'Assembled or flat-pack', row: 1, opts: [{ id: 'asm', b: 'Assembled', s: 'Ships in 2–3 weeks. Built at the factory.', info: 'asm', lead: '2–3 weeks' }, { id: 'flat', b: 'Flat-pack', s: 'Ships in 1–2 weeks. You put it together.', info: 'flat', lead: '1–2 weeks' }] };
 const SPECS = {
  cnc: [
-  { id: 'build', t: 'Assembled or flat-pack', row: 1, opts: [{ id: 'asm', b: 'Assembled', s: 'Ships in 5–7 weeks. Built at the factory.', info: 'asm', lead: '5–7 weeks' }, { id: 'flat', b: 'Flat-pack', s: 'Ships in 1–2 weeks. You put it together.', info: 'flat', lead: '1–2 weeks' }] },
+  CNC_BUILD,
   { id: 'door', t: 'Door Style Specifications', short: 'Door style', door: 1, opts: [
    lux(1, 'Smoky Grey', 'Stained', 'smoky', 'birch and hardwood door'), lux(2, 'Misty Grey', 'Painted', 'misty', 'MDF door'),
    lux(3, 'Harvest', 'Stained', 'harvest', 'hardwood door'), lux(4, 'White', 'Painted', 'white', 'MDF door'), lux(5, 'Espresso', 'Stained', 'espresso', 'birch and hardwood door')] },
-  { id: 'front', t: 'Drawer front', info: 'front', row: 1, pics: 1, opts: [
+  { id: 'front', t: 'Drawer front', info: 'front', note: TALL, row: 1, pics: 1, opts: [
    { id: 'std', b: 'Slab', s: 'Standard', imgf: f => 'cnc-2d2-std-' + f + '.webp', c: 1 }, { id: '5p', b: '5-piece', s: 'Matches the door. Upgrade, priced per cabinet.', imgf: f => 'cnc-2d2-5p-' + f + '.webp', c: 1, upgrade: 1 }] },
   ...CNC_BOX(f => 'toe-std-' + f + '.webp')
  ],
  glen: [
-  { id: 'build', t: 'Assembled', row: 1, opts: [{ id: 'asm', b: 'Assembled', s: 'Ships in 5–7 weeks. Built at the factory.', info: 'asm', lead: '5–7 weeks' }] },
+  CNC_BUILD,
   { id: 'door', t: 'Door Style Specifications', short: 'Door style', door: 1, opts: [
    glen(7, 'Saddle', 'Stained', 'saddle', 'birch and hardwood door', '#8b5a2b'), glen(6, 'Sleek White', 'Painted', 'sleek', 'MDF door', '#efeadb')] },
   { id: 'front', t: 'Drawer front', fixed: '5-piece shaker, matches your door. Included.', sum: '5-piece, matches door' },
@@ -80,7 +84,8 @@ const SPECS = {
   { id: 'build', t: 'Assembled or flat-pack', row: 1, opts: [{ id: 'flat', b: 'Flat-pack', s: 'Ships in 1–2 weeks. You put it together.', info: 'flat', lead: '1–2 weeks' }, { id: 'asm', b: 'Assembled', s: 'Ships in 2–3 weeks. Built before it ships.', info: 'asm', lead: '2–3 weeks' }] },
   { id: 'door', t: 'Door Style Specifications', short: 'Door style', door: 1, opts: [
    euro('aspen-lo', 18, 'Aspen', 'Light Oak', 'Slab door', 'aspen-lightoak', 'sw-lightoak.webp'), euro('aspen-wal', 48, 'Aspen', 'Walnut', 'Slab door', 'aspen-walnut', 'sw-walnut.webp'),
-   euro('aspen-hz', 21, 'Aspen', 'Horizon', 'Slab door', 'aspen-horizon', 'sw-horizon.webp'), euro('vail-st', 22, 'Vail', 'Strata', 'Slim shaker', 'vail-strata', 'sw-strata-slim.webp')] },
+   euro('aspen-hz', 21, 'Aspen', 'Horizon', 'Slab door', 'aspen-horizon', 'sw-horizon.webp'),
+   euro('aspen-bone', 30, 'Aspen', 'Bone', 'Slab door, Matte Acrylic', 'aspen-bone', 'sw-bone.webp', 'Matte Acrylic'), euro('vail-st', 22, 'Vail', 'Strata', 'Slim shaker', 'vail-strata', 'sw-strata-slim.webp')] },
   { id: 'front', t: 'Drawer front', fixed: 'Matches your door style.', sum: 'Matches door' },
   { id: 'interior', t: 'Interior', row: 1, opts: [{ id: 'white', b: 'White melamine', s: 'Standard.' }, { id: 'grey', b: 'Premium grey', s: 'Grey melamine inside. We\'ll confirm the price on your invoice.' }] },
   { id: 'toe', t: 'Toe kick', fixed: 'Cabinets stand on adjustable legs behind a 4-1/2" toe kick board (TK8, 8 ft). Your quote works out how many boards you need.', sum: 'Legs + toe kick board', imgs: [['s3-1d.webp', 'Adjustable legs under the box']] },
@@ -90,7 +95,7 @@ const SPECS = {
 const INFO = {
  asm: ['Assembled Option', 'Your cabinets arrive already built. Doors, drawers and hinges are on.', ['Quickest to install: move them in, set them and level them.', 'Boxes are bulky, so plan room to receive and store them.', 'Takes longer to arrive than flat-pack.'], '', 1],
  flat: ['Flat-pack Option', 'Your cabinets arrive as parts in flat boxes, and you put each one together before installing it.', ['It\'s the same line and door style as assembled.', 'Arrives sooner and is easier to move and store.', 'Allow time to build each cabinet, or have your installer do it.', 'CNC\'s modifications are only available on assembled cabinets.', 'Shipping costs are less but negated because you need to pay someone to assemble them on site.'], '', 1],
- front: ['Slab or 5-piece drawer fronts', 'This is the face of each drawer.', ['Slab is one flat piece. It\'s the standard, and it\'s easy to wipe clean.', '5-piece has a frame and center panel, so the drawers match your shaker doors.']],
+ front: ['Slab or 5-piece drawer fronts', 'This is the face of each drawer.', ['Slab is one flat piece. It\'s the standard, and it\'s easy to wipe clean.', TALL, '5-piece has a frame and center panel, so the drawers match your shaker doors.']],
  toe: ['What is a toe kick?', 'It\'s the low, set-back space at the bottom of a base cabinet that gives your feet room when you stand at the counter.', ['Standard is 4-1/2" tall and set back 3".', 'Flush removes the setback, so the base looks more like furniture.', 'Deeper recessed sets it back up to 6".', 'Cut off removes it, for when you\'re building your own base or using legs.'], 'toe-std-harvest.webp']
 };
 // [name, price level, picture]. Glencove joins this list by itself while it's switched off in the catalog.
@@ -120,7 +125,7 @@ const door = () => opt('door');
 const styleId = () => D.fin[door().finish].door_style_id;
 const finName = () => D.fin[door().finish].name;
 const lookLabel = fid => D.style[D.fin[fid].door_style_id].name + ' · ' + D.fin[fid].name;
-const flatCnc = () => S.maker === 'cnc' && S.spec.build === 'flat';
+const flatCnc = () => isCnc() && S.spec.build === 'flat';
 const defSpec = m => Object.fromEntries(SPECS[m].filter(g => g.opts).map(g => [g.id, g.opts[0].id]));
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const t = v => (v || '').trim();
@@ -392,7 +397,7 @@ function makers() {
  const level = n => `Level ${n}`;
  $('makers').innerHTML = Object.entries(MAKERS).map(([id, m]) => `<button type="button" class="maker" data-maker="${id}" aria-pressed="${S.maker === id}">
   <img src="${IMG + m.img}" alt="${esc(fullName(id))} kitchen"><div class="in"><span class="ppt">${level(m.level)}</span><h3 class="${m.vendor === 2 ? 's3' : ''}">${esc(m.name)}</h3><div class="mline">${esc(m.line)}</div><p>${esc(m.blurb)}</p><dl class="lead"><h4>Lead time</h4>${m.lead.map(l => `<dt>${l[0]}</dt><dd>${l[1]}</dd>`).join('')}</dl>
-  <dl class="facts">${m.facts.map(f => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl><div class="pick">${S.maker === id ? '✓ Selected' : 'Choose ' + esc(fullName(id))}</div></div></button>`).join('') +
+  <dl class="facts">${m.facts.map(f => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>${m.note ? `<p class="mnote">${esc(m.note)}</p>` : ''}<div class="pick">${S.maker === id ? '✓ Selected' : 'Choose ' + esc(fullName(id))}</div></div></button>`).join('') +
   `<h3 class="soonh">Coming soon</h3><div class="soon">${SOON.map(([n, l, pic]) => `<div><img src="${IMG + pic}" alt="" loading="lazy"><b>${esc(n)}</b><span>${level(l)}</span></div>`).join('')}</div>`;
  $('to3').disabled = !S.maker;
 }
@@ -415,7 +420,7 @@ function specs() {
    const pic = src ? `<img src="${IMG + src}" alt="" class="${o.c ? 'c' : ''}">` : (o.hex ? `<div class="ph" style="background:${o.hex}"></div>` : '');
    return `<div class="optw"><button type="button" class="opt" data-spec="${g.id}" data-val="${o.id}" aria-pressed="${S.spec[g.id] === o.id}" ${o.mods && flatCnc() ? 'disabled' : ''}>${pic}<b>${esc(o.b)}</b><span>${esc(o.s)}</span></button>${g.door ? `<button type="button" class="i" data-seedoor="${o.id}" aria-label="See ${esc(o.b)} larger, with specs"></button>` : o.info ? `<button type="button" class="i" data-info="${o.info}" aria-label="What does ${esc(o.b)} mean?"></button>` : ''}</div>`;
   }).join('')}</div>${flatCnc() && g.opts.some(o => o.mods) ? '<div class="needs">The other choices need assembled cabinets.</div>' : ''}${g.id === 'build' && specMsg ? `<div class="needs" role="status">${esc(specMsg)}</div>` : ''}`;
-  return `<div class="grp"><h3><span>${esc(g.t)}${g.info ? `<button type="button" class="i in" data-info="${g.info}" aria-label="About ${esc(g.t.toLowerCase())}"></button>` : ''}</span>${g.fixed ? `<small>${g.extra ? 'Sold separately' : 'Included'}</small>` : ''}</h3>${body}</div>`;
+  return `<div class="grp"><h3><span>${esc(g.t)}${g.info ? `<button type="button" class="i in" data-info="${g.info}" aria-label="About ${esc(g.t.toLowerCase())}"></button>` : ''}</span>${g.fixed ? `<small>${g.extra ? 'Sold separately' : 'Included'}</small>` : ''}</h3>${body}${g.note ? `<p class="small mute">${esc(g.note)}</p>` : ''}</div>`;
  }).join('');
  $('s3').classList.toggle('alone', review);
  // The case is shown here only: summary() is part of every saved quote, so adding to it would mark them all as changed.
@@ -626,8 +631,8 @@ function body() {
    : { uid: l.id, product_id: l.product_id, qty: l.quantity, hinge: l.hinge_side || null, room: l.room || null, spot: l.note || null, upgrade_id: l.upgrade_id || null, options: (l.modification_ids || []).map(id => l.mod_sizes && l.mod_sizes[id] ? { id, size: l.mod_sizes[id] } : { id }) }) };
 }
 // A short fingerprint of everything we'd save, to know if there's something new.
-// "Luxor" became "Luxor Series": quotes saved before that still count as saved.
-function sig() { const x = JSON.stringify(body()).replace('CNC Cabinetry · Luxor Series', 'CNC Cabinetry · Luxor'); let a = 5381, b = 52711; for (let i = 0; i < x.length; i++) { a = a * 33 ^ x.charCodeAt(i); b = b * 31 ^ x.charCodeAt(i); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
+// "Luxor" became "Luxor Series", and assembled CNC went from 5–7 to 2–3 weeks: quotes saved before that still count as saved.
+function sig() { let x = JSON.stringify(body()).replace('CNC Cabinetry · Luxor Series', 'CNC Cabinetry · Luxor'); if (isCnc()) x = x.replace('Lead time shown: Assembled, 2–3 weeks', 'Lead time shown: Assembled, 5–7 weeks'); let a = 5381, b = 52711; for (let i = 0; i < x.length; i++) { a = a * 33 ^ x.charCodeAt(i); b = b * 31 ^ x.charCodeAt(i); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
 const dirty = () => !!(S.q && S.q.saved && S.q.sig !== sig());
 let autoT;
 // Before there's an account, every change is kept on our side too, a moment after they stop.
