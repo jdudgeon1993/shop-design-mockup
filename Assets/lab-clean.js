@@ -185,7 +185,7 @@ export const slugify = t => String(t || '').toLowerCase().normalize('NFKD').repl
 export const CTAS = {
   designer: { title: 'Plan it with a designer', text: 'Tell us about your space and a Design Lab designer will help you choose with confidence.', label: 'Work with a designer', href: '/connect/?topic=designer' },
   diy: { title: 'Ready to pick your cabinets?', text: 'Choose your line, door style and finish, build your list, and we’ll send you a quote.', label: 'Start in the DIY Shop', href: '/diy-wizard/' },
-  samples: { title: 'See it in person first', text: 'Order finish chips or sample doors and see the colours in your own light.', label: 'Order samples', href: '/samples/' },
+  samples: { title: 'See it in person first', text: 'Order finish chips or sample doors and see the colors in your own light.', label: 'Order samples', href: '/samples/' },
   collections: { title: 'Start from a finished design', text: 'Curated Collections are complete rooms our designers put together, ready to make your own.', label: 'See Curated Collections', href: '/collections/' },
   closets: { title: 'Closets, done right', text: 'Walk-ins, reach-ins and pantries in the same finishes as your cabinetry.', label: 'Explore closets', href: '/closets/' },
   none: null,

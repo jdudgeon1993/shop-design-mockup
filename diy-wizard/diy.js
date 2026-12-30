@@ -10,7 +10,7 @@ const PRICENOTE = 'Prices can change until you approve your quote with your samp
 const CONCIERGE = '/concierge/', CONTACT = '/connect/';
 
 // ---------- what we offer in DIY (first release) ----------
-const STEPS = [['Start', '★', ''], ['Manufacturer', '1', 'mfr'], ['Specs', '2', 'specs'], ['Cabinets', '2', 'cabinets'], ['Quote', '3', 'quote']];
+const STEPS = [['Start', '★', ''], ['Manufacturer', '1', 'mfr'], ['Specs', '2', 'specs'], ['Cabinets', '3', 'cabinets'], ['Quote', '4', 'quote']];
 const FLOW = [
  ['Create your quote', 'Choose who builds your cabinets, your specifications, then each cabinet by size.', 1, 'Lead times are posted with each manufacturer.'],
  ['Order your sample', 'Request a required sample for approval to begin the ordering process, or choose to save your quote for 30 days.', 1],
@@ -598,7 +598,7 @@ function moreD(id) {
  const f = D.fam[id], c = card(f), p = D.prod[c.pid], m = MAKERS[S.maker], good = goodToKnow(p), shot = realPhoto(f, p), can = isCnc() ? ownChoices(p) : [];
  const size = [p.width && inch(p.width) + ' wide', p.height && inch(p.height) + ' high', p.depth && inch(p.depth) + ' deep'].filter(Boolean).join(' × ');
  openD(`<h3 id="dlgt">${esc(f.name)}</h3><p class="mute mline2">${esc(m.name)} ${esc(m.line)} · Item <b>${esc(p.mfg_sku)}</b>${size ? ` · <b>${size}</b>` : ''}</p><div class="more"><div><div class="stage" id="stage"><img src="${drawing(p, 0)}" alt="Drawing of ${esc(f.name)} ${esc(p.mfg_sku)}" id="stagestill"><canvas id="stagec" aria-label="Drawing you can turn. Use the buttons below to open it or turn it." role="img" hidden></canvas><div id="stagetags" aria-hidden="true"></div>${shot ? `<div class="real" id="real" data-photo="${esc(shot.storage_path)}" role="img" aria-label="${esc(m.name)}'s photo of ${esc(p.mfg_sku)} in ${esc(finName())}" hidden></div>` : ''}</div>
-  <div class="dtools" id="tools" hidden><button type="button" class="btn gold" data-dv="open">Open it up</button><button type="button" class="btn" data-dv="size" aria-pressed="false">Sizes</button><button type="button" class="btn" data-dv="line" aria-pressed="false">Line drawing</button><button type="button" class="btn sq" data-dv="left" aria-label="Turn left">‹</button><button type="button" class="btn sq" data-dv="right" aria-label="Turn right">›</button><button type="button" class="btn" data-dv="reset">Reset</button></div>
+  <div class="dtools" id="tools" hidden><button type="button" class="btn gold" data-dv="open">Open it up</button><button type="button" class="btn sq" data-dv="left" aria-label="Turn left">‹</button><button type="button" class="btn sq" data-dv="right" aria-label="Turn right">›</button><button type="button" class="btn" data-dv="reset">Reset</button></div>
   <p class="small mute" id="stagehint">Loading the drawing you can turn…</p>${shot ? `<button type="button" class="btn" data-dv="real" aria-pressed="false">See the real photo in ${esc(finName())}</button>` : ''}
   <p class="small mute">Our drawings are always white, so you can see how the cabinet is laid out. Yours comes in ${esc(finName())}. Handles aren't included.</p></div>
   <div>
@@ -618,11 +618,9 @@ function dview(k) {
  if (!viewer) return;
  if (real && !real.hidden) dview('real');
  if (k === 'open') viewer.toggle(); else if (k === 'left') viewer.turn(-.4); else if (k === 'right') viewer.turn(.4);
- else if (k === 'reset') { viewer.toggle(false); viewer.look = 'real'; viewer.marks = false; viewer.setSizes(false); viewer.reset(); }
- else if (k === 'size') viewer.setSizes(!viewer.sizes);
- else if (k === 'line') { viewer.look = viewer.look === 'line' ? 'real' : 'line'; viewer.marks = false; viewer.build(); }
- else if (k === 'marks') { viewer.marks = !viewer.marks; viewer.look = 'real'; if (viewer.marks) { viewer.setSizes(false); viewer.doors(); dlg.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } else viewer.build(); }
- press('size', viewer.sizes || viewer.look === 'line'); press('line', viewer.look === 'line'); press('marks', viewer.marks); openWord();
+ else if (k === 'reset') { viewer.toggle(false); viewer.marks = false; viewer.build(); viewer.reset(); }
+ else if (k === 'marks') { viewer.marks = !viewer.marks; viewer.build(); if (viewer.marks) { viewer.doors(); dlg.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } }
+ press('marks', viewer.marks); openWord();
 }
 const dropViewer = () => { if (viewer) { viewer.stop(); viewer = null; } };
 dlg.addEventListener('close', dropViewer);
