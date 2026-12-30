@@ -335,21 +335,20 @@ const wallish = p => /wall|medicine/.test(p.slug);
 
 /* ---------- turn it, open it ---------- */
 function viewer(stage, canvas, tagsEl, onOpen) {
- const THREE = T3(); materials(); const R = room(canvas, 2048), still_ = matchMedia('(prefers-reduced-motion:reduce)').matches, open = {}, now = {}; let hold = null, dirty = 1, yaw = -.56, pitch = .07, pad = 0, pts = [], cur = null, sizes = false, live = true;
- const V = { get b() { return R.b; }, get opened() { return !!R.b && R.b.mv.some(q => open[q.id]); }, get sizes() { return sizes; }, look: 'real', marks: false,
-  show(p, line, five) { for (const x in open) delete open[x]; for (const x in now) delete now[x]; pad = 0; cur = [p, line, five]; this.look = 'real'; this.marks = false; sizes = false; this.reset(); this.build(); },
+ const THREE = T3(); materials(); const R = room(canvas, 2048), still_ = matchMedia('(prefers-reduced-motion:reduce)').matches, open = {}, now = {}; let hold = null, dirty = 1, yaw = -.56, pitch = .07, pad = 0, pts = [], cur = null, live = true;
+ const V = { get b() { return R.b; }, get opened() { return !!R.b && R.b.mv.some(q => open[q.id]); }, look: 'real', marks: false,
+  show(p, line, five) { for (const x in open) delete open[x]; for (const x in now) delete now[x]; pad = 0; cur = [p, line, five]; this.look = 'real'; this.marks = false; this.reset(); this.build(); },
   build() { look = this.look; marks = this.marks; const b = make(...cur); R.put(b); look = 'real'; marks = false; for (const q of b.mv) q.put(now[q.id] || 0); pts = []; let h = '';
-   if (sizes || this.look === 'line') for (const [a, c, t, at] of b.dims) { const A = new THREE.Vector3(...a), C = new THREE.Vector3(...c), d = C.clone().sub(A).normalize(), u = Math.abs(d.y) > .5 ? new THREE.Vector3(.8, 0, 0) : new THREE.Vector3(0, .8, 0), ln = (...q) => b.g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(q), M.red)); ln(A, C); for (const q of [A, C]) ln(q.clone().add(u), q.clone().sub(u)); pts.push(A.clone().lerp(C, at)); h += `<span class="dtag">${t}</span>`; }
    if (this.marks) for (const [q, t] of b.tags) { pts.push(new THREE.Vector3(...q)); h += `<span class="dtag ${t}">${{ moves: 'Moves', fixed: 'Permanent', loose: 'Loose', turns: 'Turns' }[t]}</span>`; }
    tagsEl.innerHTML = h; dirty = 1; },
-  setSizes(v) { sizes = v; this.build(); }, reset() { yaw = face0(cur[0]); pitch = .07; dirty = 1; }, turn(a) { yaw += a; dirty = 1; },
+  reset() { yaw = face0(cur[0]); pitch = .07; dirty = 1; }, turn(a) { yaw += a; dirty = 1; },
   swing(id, v = !open[id]) { const q = R.b.mv.find(q => q.id === id); if (!q) return; open[id] = v; if (v && q.waits) for (const w of q.waits) open[w] = true; if (!v) for (const x of R.b.mv) if (x.waits && x.waits.includes(id)) open[x.id] = false; dirty = 1; },
   toggle(v = !this.opened) { for (const q of R.b.mv) open[q.id] = v && R.b.show.includes(q.id); dirty = 1; }, doors() { for (const q of R.b.mv) if (q.door) open[q.id] = true; dirty = 1; },
   stop() { live = false; R.b && free(R.b.g); R.R.dispose(); R.R.forceContextLoss && R.R.forceContextLoss(); } };
  const step = () => { if (!live) return; requestAnimationFrame(step); if (!R.b) return; let wide = 0; const mv = R.b.mv;
   for (const q of mv) { const a = now[q.id] || 0; let b = open[q.id] ? 1 : 0; if (q.waits && b && q.waits.some(w => (now[w] || 0) < .8)) b = 0; if (q.door && mv.some(x => x.waits && x.waits.includes(q.id) && (now[x.id] || 0) > .06)) b = 1; if (open[q.id]) wide = Math.max(wide, q.door ? 18 : 10); if (a !== b) { now[q.id] = still_ || Math.abs(b - a) < .003 ? b : a + (b - a) * .13; q.put(now[q.id]); dirty = 1; } }
   if (pad !== wide) { pad = still_ || Math.abs(wide - pad) < .05 ? wide : pad + (wide - pad) * .12; dirty = 1; } if (!dirty) return; const w = stage.clientWidth, h = stage.clientHeight; if (w < 20) return; dirty = 0;
-  R.draw(w, h, Math.min(devicePixelRatio, 2), yaw, pitch, pad, pts.length && !V.marks ? R.b.box[1] * .13 + 10 : 0);
+  R.draw(w, h, Math.min(devicePixelRatio, 2), yaw, pitch, pad, 0);
   [...tagsEl.children].forEach((t, i) => { const q = pts[i].clone().project(R.cam); t.style.transform = `translate(${Math.max(34, Math.min(w - 34, (q.x + 1) / 2 * w))}px,${Math.max(14, Math.min(h - 14, (1 - q.y) / 2 * h))}px) translate(-50%,-50%)`; }); };
  canvas.addEventListener('pointerdown', v => { hold = [v.clientX, v.clientY, yaw, pitch, 0]; canvas.setPointerCapture(v.pointerId); });
  canvas.addEventListener('pointermove', v => { if (!hold) return; const x = v.clientX - hold[0], y = v.clientY - hold[1]; if (Math.hypot(x, y) > 6) hold[4] = 1; if (hold[4]) { yaw = hold[2] - x * .008; pitch = Math.max(-.3, Math.min(1.1, hold[3] + y * .006)); dirty = 1; } });

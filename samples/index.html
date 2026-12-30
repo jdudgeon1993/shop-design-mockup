@@ -150,7 +150,7 @@
     <section class="intro pg-in" aria-labelledby="h1">
         <p class="kicker">Order Samples</p>
         <h1 id="h1">Hold the real thing.</h1>
-        <p class="lead">Every door style and finish from every line we carry. Pick a finish chip to compare colours, or a sample door to see the profile, edge and quality up close.</p>
+        <p class="lead">Every door style and finish from every line we carry. Pick a finish chip to compare colors, or a sample door to see the profile, edge and quality up close.</p>
         <div class="kinds" id="kinds"></div>
         <p class="fine">Nothing is charged online. Our team confirms your samples, any cost and shipping with you before anything ships.</p>
     </section>
@@ -160,7 +160,7 @@
             <div class="bar">
                 <div class="chips" id="brands" role="group" aria-label="Brand"></div>
                 <label class="sr" for="q">Search finishes</label>
-                <input class="search" id="q" type="search" placeholder="Search a colour or style…" autocomplete="off">
+                <input class="search" id="q" type="search" placeholder="Search a color or style…" autocomplete="off">
             </div>
             <div id="catalog"><p class="empty" id="loading">Loading every line…</p></div>
         </section>
@@ -207,7 +207,7 @@
     // ---------- settings: the sample program lives here ----------
     // Add a type, a limit or (later) a price here; every list and the request pick it up.
     var TYPES = {
-        chip: { label: 'Chip', name: 'Finish chip', blurb: 'A small piece of the real finish. Best for comparing colours side by side.' },
+        chip: { label: 'Chip', name: 'Finish chip', blurb: 'A small piece of the real finish. Best for comparing colors side by side.' },
         door: { label: 'Door', name: 'Sample door', blurb: 'A full door in the style and finish. Best for feeling the profile, edge and quality.' }
     };
     var MAX = 12;                       // samples per request
@@ -306,7 +306,7 @@
                             return '<div class="stype" role="group" aria-label="Sample type for ' + esc(s.name) + '">' + types.map(function (t) {
                                     return '<button type="button" data-type="' + t + '" aria-pressed="' + (t === cur) + '" aria-label="' + esc(TYPES[t].name) + '">' + (ICON[t] || '') + esc(TYPES[t].label) + '</button>';
                                 }).join('') + '</div>' +
-                                '<p class="hint">Tap the colours you want as ' + esc(TYPES[cur].name.toLowerCase()) + 's.</p>' +
+                                '<p class="hint">Tap the colors you want as ' + esc(TYPES[cur].name.toLowerCase()) + 's.</p>' +
                                 '<ul class="cols">' + x.fins.map(function (f) {
                                     var on = isPicked(s.id, f.id, cur);
                                     var also = types.filter(function (t) { return t !== cur && isPicked(s.id, f.id, t); }).map(function (t) { return TYPES[t].label; });
