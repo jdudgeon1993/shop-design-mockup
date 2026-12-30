@@ -38,8 +38,8 @@ const MAKERS = {
   facts: [['Door', 'Shaker with a 2-1/2" wide frame (stiles and rails)'], ['Door material', 'Stained wood, or MDF when painted'], ['Overlay', 'Full, 1/4" of cabinet frame shows'], ['Box', '1/2" plywood, light maple interior'], ['Drawers', '5/8" solid wood dovetail, full-extension soft-close undermount glides'], ['Finishes', 'Saddle, Sleek White']] },
  amer: { name: 'STRUCTURE|3', line: 'American Series', box: '.5" Framed Plywood', vendor: 2, img: 'room-american.webp', level: 1, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'All-Plywood Framed Cabinet, Full-Overlay Shaker Door, Painted Colors',
   facts: [['Door', 'Loveland shaker with a 3" wide frame (stiles and rails)'], ['Door material', 'Painted, solid maple frame with an HDF center panel'], ['Overlay', 'Full, 1/4" of cabinet frame shows'], ['Box', '1/2" plywood, white interior'], ['Drawers', 'Solid wood dovetail, full-extension soft-close undermount glides'], ['Finishes', 'Painted']] },
- s3: { name: 'STRUCTURE|3', line: 'Euro Series', box: '.75" Frameless Plywood', vendor: 2, img: 'room-s3.webp', level: 2, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'All-Plywood Frameless Cabinet, Full-Overlay Slab or Slim Shaker Door, ' + TFL + ' (TFL) and Matte Acrylic',
-  facts: [['Door', 'Aspen flat slab, or Vail slim shaker'], ['Door material', TFL + ' (TFL), or Matte Acrylic for Bone'], ['Overlay', 'Doors and drawer fronts cover 99% of the face of the cabinet'], ['Box', '3/4" frameless eucalyptus plywood with 2 interior melamine colors (White and Grey)'], ['Drawers', 'Double-wall steel, white or grey to match the interior, with undermount full-extension soft-close guides'], ['Cabinet ends', 'Unfinished. End panels are sold separately'], ['Finishes', 'Light Oak, Walnut, Horizon, Bone, Strata']] }
+ s3: { name: 'STRUCTURE|3', line: 'Euro Series', box: '.75" Frameless Plywood', vendor: 2, img: 'room-s3.webp', level: 2, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'All-Plywood Frameless Cabinet, Full-Overlay Slab or Slim Shaker Door, ' + TFL + ' (TFL) and Supermatte Lacquer',
+  facts: [['Door', 'Aspen flat slab, or Vail slim shaker'], ['Door material', TFL + ' (TFL), or Supermatte Lacquer for Bone'], ['Overlay', 'Doors and drawer fronts cover 99% of the face of the cabinet'], ['Box', '3/4" frameless eucalyptus plywood with 2 interior melamine colors (White and Grey)'], ['Drawers', 'White or Grey, double-wall steel with undermount full-extension soft-close guides'], ['Cabinet ends', 'Unfinished. End panels are sold separately'], ['Finishes', 'Light Oak, Walnut, Horizon, Bone, Strata']] }
 };
 const isCnc = () => !!S.maker && MAKERS[S.maker].vendor === 1;
 const fullName = m => MAKERS[m].name + ' ' + MAKERS[m].line;
@@ -84,7 +84,7 @@ const SPECS = {
   { id: 'door', t: 'Door Style Specifications', short: 'Door style', door: 1, opts: [
    euro('aspen-lo', 18, 'Aspen', 'Light Oak', 'Slab door', 'aspen-lightoak', 'sw-lightoak.webp'), euro('aspen-wal', 48, 'Aspen', 'Walnut', 'Slab door', 'aspen-walnut', 'sw-walnut.webp'),
    euro('aspen-hz', 21, 'Aspen', 'Horizon', 'Slab door', 'aspen-horizon', 'sw-horizon.webp'),
-   euro('aspen-bone', 30, 'Aspen', 'Bone', 'Slab door, Matte Acrylic', 'aspen-bone', 'sw-bone.webp', 'Matte Acrylic'), euro('vail-st', 22, 'Vail', 'Strata', 'Slim shaker', 'vail-strata', 'sw-strata-slim.webp')] },
+   euro('aspen-bone', 30, 'Aspen', 'Bone', 'Slab door, Supermatte Lacquer', 'aspen-bone', 'sw-bone.webp', 'Supermatte Lacquer'), euro('vail-st', 22, 'Vail', 'Strata', 'Slim shaker', 'vail-strata', 'sw-strata-slim.webp')] },
   { id: 'front', t: 'Drawer front', fixed: 'Matches your door style.', sum: 'Matches door' },
   { id: 'interior', t: 'Interior', row: 1, opts: [{ id: 'white', b: 'White melamine', s: 'Standard.' }, { id: 'grey', b: 'Grey melamine', s: 'Same price as white.' }],
    imgs: [['s3-interior-grey.webp', 'Grey melamine interior'], ['s3-drawers-grey.webp', 'Grey steel drawers come with it']], note: 'The outside ends of the cabinets come unfinished. Where an end will show, add an end panel from Panels and fillers. They\'re sold separately.' },
@@ -103,15 +103,13 @@ const SOON = [['STRUCTURE|3 Closets', 2, 'soon-closets.webp'], ['CNC Dover', 1, 
 const SOON_AS = { glen: ['CNC Glencove', 1, 'door-glencove-saddle-md.webp'] };
 const ROOMS = ['Kitchen', 'Bathroom', 'Laundry', 'Closet', 'Garage'];
 const CATS = ['Base', 'Sink', 'Corner', 'Specialty', 'Wall', 'Tall', 'Bath vanities', 'Panels and fillers', 'Trim', 'Accessories'];
-// STRUCTURE|3 families that have a manufacturer drawing; the rest get a simple sketch.
-const S3PIC = { 's3-base-1-door': 's3-1d', 's3-base-2-door': 's3-2d', 's3-sink-base': 's3-sb', 's3-lazy-susan': 's3-ls', 's3-base-blind-corner': 's3-bl', 's3-trash-pullout': 's3-tb', 's3-base-pantry-pullout': 's3-bpp' };
 // Steel and plywood drawer bases are separate families; the spec picks which one shows.
 const STEEL = ['s3-drawer-base', 's3-vanity-drawers'], PLY = STEEL.map(s => s + '-ply');
 const TOE_BOARD = 94.5;
 const CHANGES = 'Prices can change until you approve your quote.';   // Concierge says the same
 
 // ---------- state ----------
-const blank = () => ({ who: '', prof: {}, job: {}, rooms: [], room: '', glove: false, maker: null, spec: {}, cat: 'Base', view: 'photo', q: null });
+const blank = () => ({ who: '', prof: {}, job: {}, rooms: [], room: '', glove: false, maker: null, spec: {}, cat: 'Base', view: 'out', q: null });
 let S = blank();
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} touch(); }
@@ -478,7 +476,7 @@ async function orderSample(saved) {
 
 // ---------- pop-ups ----------
 const dlg = $('dlg');
-function openD(html, sm) { dlg.className = sm ? 'sm' : ''; dlg.innerHTML = '<div class="dl"><button type="button" class="x" data-close aria-label="Close">×</button>' + html + '</div>'; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+function openD(html, sm) { dropViewer(); dlg.className = sm ? 'sm' : ''; dlg.innerHTML = '<div class="dl"><button type="button" class="x" data-close aria-label="Close">×</button>' + html + '</div>'; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
 function info(k) { const x = INFO[k]; openD(`<h3 id="dlgt">${esc(x[0])}</h3>${x[3] ? `<img class="infopic" src="${IMG + x[3]}" alt="">` : ''}<p>${esc(x[1])}</p><ul>${x[2].map(t => `<li>${esc(t)}</li>`).join('')}</ul>${x[4] ? '<p>See <b>Shipping &amp; Receiving Cabinets</b> in our <a href="/resources/" target="_blank" rel="noopener">Resources</a> tab for more info.</p>' : ''}`, 1); }
 function doorD(id) {
  const os = grp('door').opts, i = os.findIndex(o => o.id === id), o = os[i], pic = o.lg || o.img, m = MAKERS[S.maker];
@@ -489,8 +487,7 @@ function doorD(id) {
 function cabinets() {
  const m = MAKERS[S.maker], fams = famsNow();
  $('cabsub').textContent = `${m.name} · ${m.line} · ${finName()}${(o => o ? ' · ' + o.b + ' drawer fronts' : '')(opt('front'))}`;
- $('viewtog').hidden = S.maker !== 'cnc';
- document.querySelectorAll('#viewtog button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
+ document.querySelectorAll('#viewtog button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 'in') === (S.view === 'in')));
  $('roombar').innerHTML = `<b>Adding to</b>${S.rooms.map(x => `<button type="button" class="chip" data-room="${esc(x)}" aria-pressed="${S.room === x}">${esc(x)}</button>`).join('')}<button type="button" class="chip" data-room="" aria-pressed="${!S.room}">No room</button>${ADDROOM}`;
  $('custom').innerHTML = `<div><b>Need a size that isn't listed?</b>${S.glove ? 'We\'ll review your quote for white glove service and contact you about the custom sizes.' : 'DIY uses standard sizes. If your space needs something custom, our white glove service can take over from here and keep what you\'ve picked.'}</div><button type="button" class="btn" id="glove">${S.glove ? 'Undo request' : 'Ask about white glove'}</button>`;
  const live = CATS.filter(c => fams.some(f => catOf(f) === c));
@@ -556,47 +553,84 @@ const lineArt = path => path.startsWith('lineart/') ? ' data-photo-mode="mask"' 
 // Filed as slab in the photo library, but the picture has 5-piece fronts (checked by eye, 12/29).
 const REALLY_5P = ['luxor/l02/smoky-grey-sb54.webp', 'luxor/l03/misty-grey-b12l-pos1.webp'];
 const is5p = r => r.view === '5p' || REALLY_5P.includes(r.storage_path);
-// The Luxor photo with the drawer front they chose. No such photo in this color? Then the same cabinet in another width, then in another color.
-// CNC's drawing (slab) comes next, and only a cabinet without one shows the wrong front, labelled.
 // Vanities with drawers on one side: every photo's file name says which side (v30d-l, v30dl = left; v30d, v24dr = right).
 const drawersOn = r => { const m = /-v\d+d(l|r)?(-5p)?(-l)?(?=[-.])/.exec(r.storage_path); return m && (m[1] === 'l' || m[3] || r.hinge === 'L' ? 'L' : 'R'); };
-function luxorShot(f, p, five) {
- const fin = door().finish, oven = /oven/.test(f.slug);   // oven cabinets only have tall drawers: 5-piece either way
- const side = /^V\d+D/.test(p.mfg_sku) && (/Drawers (L|R)/.exec(p.description || '') || [])[1] || null;
- const all = D.photos.filter(r => r.media === 'render' && r.door_style_id === styleId() && (!side || drawersOn(r) === side)), right = r => oven || is5p(r) === five;
- const mine = all.filter(r => r.kind === 'product' && r.product_id === p.id), fam = all.filter(r => r.kind === 'family' && r.family_id === f.id);
- const model = x => x.mfg_sku.replace(/\d+(\/\d+)?/g, '');   // V30DR and V36DR are the same model; V30DL (drawers on the left) and VSB42 aren't
- const twin = r => { const x = r.kind === 'product' && D.prod[r.product_id]; return x && x !== p && x.family_id === f.id && (side || model(x) === model(p)) && ['doors', 'drawers', 'pullout_shelves', 'height'].every(k => x[k] === p[k]); };
- const near = (p.kind === 'cabinet' ? all.filter(twin) : []).sort((a, b) => Math.abs(D.prod[a.product_id].width - p.width) - Math.abs(D.prod[b.product_id].width - p.width));
- const pick = (list, ok) => { const l = list.filter(ok); return l.find(r => !r.hinge) || l[0]; };
- for (const color of [r => r.finish_id === fin, () => true]) for (const list of [mine, mine.length ? [] : fam, near, fam]) { const r = pick(list, x => color(x) && right(x)); if (r) return r; }
- return null;
+const wants5p = p => S.maker === 'cnc' && S.spec.front === '5p' && 1 in offerOf(p, styleId()).up;
+// The maker's own photo, only when it's this exact cabinet: same item, color and drawer front, with nothing added to it.
+function realPhoto(f, p) {
+ if (!isCnc() || Object.keys(card(f).mods).length || specMods(p).length) return null;
+ const side = /^V\d+D/.test(p.mfg_sku) && (/Drawers (L|R)/.exec(p.description || '') || [])[1] || null, five = S.maker === 'cnc' && wants5p(p), tall = /oven/.test(f.slug);
+ const l = D.photos.filter(r => r.media === 'render' && r.kind === 'product' && r.product_id === p.id && r.door_style_id === styleId() && r.finish_id === door().finish && (tall || S.maker !== 'cnc' || !p.drawers && !/sink|vanity/.test(f.slug) || is5p(r) === five) && (!side || drawersOn(r) === side));
+ return l.find(r => !r.hinge) || l[0] || null;
 }
+// Our own drawings: every cabinet, always in white, so the picture is about the layout. Made by draw.js (see draw/README.md).
+const drawLine = () => S.maker === 's3' ? (S.spec.door.startsWith('vail') ? 'vail' : 'aspen') : S.maker;
+const drawing = (p, inside) => '/diy-wizard/draw/' + DLDraw.still(p.id, drawLine(), wants5p(p), inside);
 function picture(f, p) {
- const cap = esc(f.name), five = S.maker === 'cnc' && S.spec.front === '5p' && 1 in offerOf(p, styleId()).up;
- if (S.maker === 'cnc') {
-  const get = media => DL.photos.pickRow(D.photos, { productId: p.id, familyId: f.id, styleId: styleId(), finishId: door().finish, fivePiece: five, media });
-  const good = S.view === 'photo' ? luxorShot(f, p, five) : null, art = get('lineart') || get('drawing'), shot = good || (S.view === 'photo' && (five || !art) ? get('render') : null), row = shot || art;
-  if (row) {
-   const other = shot && shot.finish_id && shot.finish_id !== door().finish && D.fin[shot.finish_id];
-   const from = shot && shot.product_id && shot.product_id !== p.id && D.prod[shot.product_id], size = from && from.width !== p.width ? from.width : 0;
-   const tag = shot ? (other ? 'Shown in ' + other.name : finName()) + (size ? ' · ' + size + '" wide shown' : '') + (shot !== good ? (five ? ' · slab shown' : ' · 5-piece shown') : five ? ' · 5-piece' : '') : 'CNC drawing' + (five ? ' · slab shown' : '');
-   return `<div class="pic ${shot ? '' : 'dr'}"><div data-photo="${esc(row.storage_path)}"${lineArt(row.storage_path)} role="img" aria-label="${cap}"><span class="mute small">Loading picture…</span></div><span class="tag">${esc(tag)}</span><button type="button" class="zoom" data-zoom="${esc(row.storage_path)}" data-cap="${cap}" aria-label="See ${cap} larger"></button></div>`;
-  }
+ const cap = esc(f.name), o = door();
+ if (p.kind === 'cabinet') {
+  const inside = S.view === 'in';
+  return `<div class="pic ours"><img src="${drawing(p, inside)}" data-pid="${p.id}" width="340" height="340" loading="lazy" alt="Drawing of ${cap} ${esc(p.mfg_sku)}, ${inside ? 'open' : 'closed'}"><button type="button" class="zoom" data-more="${f.id}" aria-label="More information about ${cap} ${esc(p.mfg_sku)}"></button></div>`;
  }
- const local = f.slug.startsWith('s3-drawer-base') ? 's3-db' + Math.min(4, Math.max(2, p.drawers || 2)) : S3PIC[f.slug], o = door();
- const sw = S.maker !== 'cnc' ? `<span class="sw" style="${o.sw ? `background-image:url(${IMG + o.sw})` : 'background:' + o.hex}" title="${esc(finName())}"></span>` : '';
- if (S.maker === 'glen') {
-  // CNC's layout drawings only exist with the Luxor door. Same cabinet, other door, so we say so.
-  const get = media => DL.photos.pickRow(D.photos, { productId: p.id, familyId: f.id, styleId: 1, media }), row = get('lineart') || get('drawing');
-  if (row) return `<div class="pic dr"><div data-photo="${esc(row.storage_path)}"${lineArt(row.storage_path)} role="img" aria-label="${cap}"><span class="mute small">Loading picture…</span></div><span class="tag">Drawing shows the Luxor door${p.drawers ? ' and slab drawer front' : ''}</span><button type="button" class="zoom" data-zoom="${esc(row.storage_path)}" data-cap="${cap}" aria-label="See ${cap} larger"></button></div>`;
+ if (S.maker === 'cnc') {   // trim, panels and accessories keep the maker's pictures
+  const get = media => DL.photos.pickRow(D.photos, { productId: p.id, familyId: f.id, styleId: styleId(), finishId: o.finish, media }), row = get('render') || get('lineart') || get('drawing');
+  if (row) { const shot = row.media === 'render', other = shot && row.finish_id && row.finish_id !== o.finish && D.fin[row.finish_id];
+   return `<div class="pic ${shot ? '' : 'dr'}"><div data-photo="${esc(row.storage_path)}"${lineArt(row.storage_path)} role="img" aria-label="${cap}"><span class="mute small">Loading picture…</span></div><span class="tag">${shot ? (other ? 'Shown in ' + esc(other.name) : esc(finName())) : 'CNC drawing'}</span><button type="button" class="zoom" data-zoom="${esc(row.storage_path)}" data-cap="${cap}" aria-label="See ${cap} larger"></button></div>`; }
  }
- if (local) return `<div class="pic dr"><img src="${IMG + local}.webp" alt="${cap} drawing" loading="lazy"><span class="tag">Manufacturer drawing</span>${sw}</div>`;
- if (p.kind === 'cabinet' && p.width) return `<div class="pic dr"><div class="draw">${DL.kitchen.cabinet({ room: p.room_type, medicine: /medicine/i.test(p.subtype || ''), w: p.width, h: p.height || 30, doors: p.doors || 0, drawers: p.drawers || 0, hex: D.fin[o.finish].swatch_hex || '#cfc8bd' })}</div><span class="tag">Simple sketch</span>${sw}</div>`;
  if (catOf(f) === 'Accessories') return '';   // not made in the door's finish
  // Trim, panels and the like have no picture of their own, so show the finish they come in.
  return `<div class="pic" style="background:${o.sw ? `url(${IMG + o.sw}) center/cover` : D.fin[o.finish].swatch_hex || o.hex}"><span class="tag">${esc(finName())}</span></div>`;
 }
+
+// ---------- more information ----------
+// three.js is only fetched when someone opens this, so the cabinet list stays light on phones.
+let threeP = null, viewer = null;
+const three = () => threeP = threeP || new Promise((ok, no) => { const x = document.createElement('script'); x.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; x.integrity = 'sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ=='; x.crossOrigin = 'anonymous'; x.onload = ok; x.onerror = () => { threeP = null; no(new Error('three.js')); }; document.head.append(x); });
+const factsOf = p => DLDraw.facts(p, D.fam[p.family_id].slug);
+const inch = n => { const w = Math.floor(n), q = Math.round((n - w) * 4); return w + (q ? '-' + ['', '1/4', '1/2', '3/4'][q] : '') + '"'; };
+function shelfHtml(p) {
+ const s = DLDraw.shelves(factsOf(p), drawLine()), row = (k, t, x) => `<li><i class="${k}"></i><span><b>${t}.</b> ${esc(x)}</span></li>`;
+ if (s.none) return `<p>${esc(s.none)}</p>`;
+ const l = (s.moves || []).map(x => row('moves', 'Movable', x)).concat((s.turns || []).map(x => row('moves', 'Turning', x)), (s.loose || []).map(x => row('moves', 'Loose', x)), (s.fixed || []).map(x => row('fixed', 'Permanent', x)));
+ return (l.length ? `<ul class="shelfkey">${l.join('')}</ul>` : '') + (s.sure ? '' : '<p class="small mute">The drawing shows a typical layout. The number of shelves can be different, so ask us if it matters for your plan.</p>') + (l.length ? '<button type="button" class="btn" data-dv="marks" aria-pressed="false">Show me on the drawing</button>' : '');
+}
+function moreD(id) {
+ const f = D.fam[id], c = card(f), p = D.prod[c.pid], m = MAKERS[S.maker], good = goodToKnow(p), shot = realPhoto(f, p), can = isCnc() ? ownChoices(p) : [];
+ const size = [p.width && inch(p.width) + ' wide', p.height && inch(p.height) + ' high', p.depth && inch(p.depth) + ' deep'].filter(Boolean).join(' × ');
+ openD(`<h3 id="dlgt">${esc(f.name)}</h3><p class="mute mline2">${esc(m.name)} ${esc(m.line)} · Item <b>${esc(p.mfg_sku)}</b>${size ? ` · <b>${size}</b>` : ''}</p><div class="more"><div><div class="stage" id="stage"><img src="${drawing(p, 0)}" alt="Drawing of ${esc(f.name)} ${esc(p.mfg_sku)}" id="stagestill"><canvas id="stagec" aria-label="Drawing you can turn. Use the buttons below to open it or turn it." role="img" hidden></canvas><div id="stagetags" aria-hidden="true"></div>${shot ? `<div class="real" id="real" data-photo="${esc(shot.storage_path)}" role="img" aria-label="${esc(m.name)}'s photo of ${esc(p.mfg_sku)} in ${esc(finName())}" hidden></div>` : ''}</div>
+  <div class="dtools" id="tools" hidden><button type="button" class="btn gold" data-dv="open">Open it up</button><button type="button" class="btn" data-dv="size" aria-pressed="false">Sizes</button><button type="button" class="btn" data-dv="line" aria-pressed="false">Line drawing</button><button type="button" class="btn sq" data-dv="left" aria-label="Turn left">‹</button><button type="button" class="btn sq" data-dv="right" aria-label="Turn right">›</button><button type="button" class="btn" data-dv="reset">Reset</button></div>
+  <p class="small mute" id="stagehint">Loading the drawing you can turn…</p>${shot ? `<button type="button" class="btn" data-dv="real" aria-pressed="false">See the real photo in ${esc(finName())}</button>` : ''}
+  <p class="small mute">Our drawings are always white, so you can see how the cabinet is laid out. Yours comes in ${esc(finName())}. Handles aren't included.</p></div>
+  <div>
+  ${good.length ? `<h4>What to know</h4><ul class="plainl">${good.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
+  <h4>Shelves</h4>${shelfHtml(p)}
+  ${can.length ? `<h4>Modifications you can add</h4><ul class="plainl">${can.map(x => `<li>${esc(modName(x))}${x.price != null ? ' · +' + DL.formatMoney(x.price) : ''}</li>`).join('')}</ul><p class="small mute">Add these on the cabinet's card, under Modifications. The drawing shows the standard cabinet.</p>` : isCnc() && flatCnc() && (D.mods[p.id] || []).length ? '<h4>Modifications</h4><p>Modifications need assembled cabinets.</p>' : ''}
+  <button type="button" class="btn gold" data-close>Back to cabinets</button></div></div>`);
+ if (shot) DL.photos.paint(dlg);
+ const mine = $('stage');
+ three().then(() => { if ($('stage') !== mine || !dlg.open) return; const cv = $('stagec'); cv.hidden = false; viewer = DLDraw.viewer(mine, cv, $('stagetags'), openWord); viewer.show(factsOf(p), drawLine(), wants5p(p)); $('stagestill').hidden = true; $('tools').hidden = false; $('stagehint').textContent = 'Drag to turn it. Tap a door or drawer to open it.'; if (!viewer.b.mv.length) dlg.querySelector('[data-dv=open]').hidden = true; })
+  .catch(() => { if ($('stage') !== mine) return; if (viewer) { try { viewer.stop(); } catch (e) {} viewer = null; } $('stagec').hidden = true; $('stagestill').hidden = false; $('stagehint').textContent = 'This browser can\'t show the drawing you can turn, so here\'s the picture.'; });
+}
+const openWord = () => { const b = dlg.querySelector('[data-dv=open]'); if (b && viewer) b.textContent = viewer.opened ? 'Close it' : 'Open it up'; };
+function dview(k) {
+ const press = (x, on) => { const b = dlg.querySelector(`[data-dv=${x}]`); if (b) b.setAttribute('aria-pressed', !!on); }, real = $('real');
+ if (k === 'real') { real.hidden = !real.hidden; press('real', !real.hidden); dlg.querySelector('[data-dv=real]').textContent = real.hidden ? 'See the real photo in ' + finName() : 'Back to the drawing'; if (dlg.scrollTop) dlg.scrollTop = 0; return; }
+ if (!viewer) return;
+ if (real && !real.hidden) dview('real');
+ if (k === 'open') viewer.toggle(); else if (k === 'left') viewer.turn(-.4); else if (k === 'right') viewer.turn(.4);
+ else if (k === 'reset') { viewer.toggle(false); viewer.look = 'real'; viewer.marks = false; viewer.setSizes(false); viewer.reset(); }
+ else if (k === 'size') viewer.setSizes(!viewer.sizes);
+ else if (k === 'line') { viewer.look = viewer.look === 'line' ? 'real' : 'line'; viewer.marks = false; viewer.build(); }
+ else if (k === 'marks') { viewer.marks = !viewer.marks; viewer.look = 'real'; if (viewer.marks) { viewer.setSizes(false); viewer.doors(); dlg.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } else viewer.build(); }
+ press('size', viewer.sizes || viewer.look === 'line'); press('line', viewer.look === 'line'); press('marks', viewer.marks); openWord();
+}
+const dropViewer = () => { if (viewer) { viewer.stop(); viewer = null; } };
+dlg.addEventListener('close', dropViewer);
+// A cabinet that's newer than our pictures gets drawn on the spot.
+let drawQ = Promise.resolve();
+document.addEventListener('error', e => { const im = e.target; if (im.tagName !== 'IMG' || !im.dataset.pid || im.dataset.redo) return; im.dataset.redo = 1; const p = D.prod[im.dataset.pid], inside = S.view === 'in' && !im.classList.contains('qpic'), five = wants5p(p), line = drawLine();
+ drawQ = drawQ.then(three).then(() => { if (im.isConnected) im.src = DLDraw.picture(factsOf(p), line, five, inside).toDataURL(); }).catch(() => { im.alt = 'The drawing for this cabinet isn\'t ready yet'; }); }, true);
+
 function cardHtml(f) {
  const c = card(f), p = D.prod[c.pid], ps = inLook(f), ax = axesOf(f), o = offerOf(p, styleId()), m = MAKERS[S.maker];
  const up = (opt('front') || {}).upgrade, extra = Object.keys(c.mods).map(Number).concat(specMods(p)).map(id => D.mods[p.id].find(x => x.modification_id === id)).filter(Boolean);
@@ -619,7 +653,7 @@ function cardHtml(f) {
  const pic = picture(f, p);
  return `<article class="fam${pic ? '' : ' plain'}" data-card="${f.id}">${pic}
   <div><h3>${esc(f.name)}</h3><div class="mute small">${esc(m.short || m.name + ' ' + m.line)} · Item <b>${esc(p.mfg_sku)}</b>${p.width && p.kind === 'cabinet' ? ` · ${p.width}" wide${p.height ? ' × ' + p.height + '" high' : ''}` : ''}</div>
-   ${choose}${good.length ? `<div class="good"><b>Good to know</b><ul>${good.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}${mods}</div>
+   ${p.kind === 'cabinet' ? `<button type="button" class="lnk moreinfo" data-more="${f.id}">More information</button>` : ''}${choose}${good.length ? `<div class="good"><b>Good to know</b><ul>${good.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}${mods}</div>
   <div class="buy"><div class="price ${price == null ? 'soonprice' : ''}">${price == null ? 'Priced with your quote' : DL.formatMoney(price)}${price == null ? '<small>We price your list when you send it.</small>' : '<small>Your Design Lab price, each.</small>'}</div>
    <div class="qty"><button type="button" data-q="-1" data-fam="${f.id}" aria-label="Fewer">−</button><span>${c.qty}</span><button type="button" data-q="1" data-fam="${f.id}" aria-label="More">+</button></div>
    <button type="button" class="btn gold" data-add="${f.id}">Add to quote</button><div class="added">${esc(c.msg || c.added || '')}</div></div></article>`;
@@ -798,6 +832,8 @@ async function reopen(id, btn) {
 }
 
 // ---------- quote ----------
+// The cabinet's drawing beside its line. Curated sets and trim don't have one.
+const rowPic = l => { const p = D.prod[l.product_id]; return p && p.kind === 'cabinet' && offerOf(p, styleId()) ? `<img class="qpic" src="${drawing(p)}" data-pid="${p.id}" width="64" height="64" loading="lazy" alt="">` : ''; };
 const lineOf = id => DL.cart.lines().find(l => l.id === id);
 function roomFor(id, room) { if (room && !S.rooms.includes(room)) S.rooms.push(room); DL.cart.update(id, l => { l.room = room; }); }
 const sureToLeaveFor = (id, next) => S.q && S.q.id === id ? next() : sureToLeave(next);
@@ -827,13 +863,13 @@ function quote() {
     (side ? `<select data-lhinge="${id}" aria-label="Hinge side for ${who}"><option value="">Hinge side?</option><option value="L" ${l.hinge_side === 'L' ? 'selected' : ''}>Hinge left</option><option value="R" ${l.hinge_side === 'R' ? 'selected' : ''}>Hinge right</option><option value="?" ${l.hinge_unsure ? 'selected' : ''}>Not sure yet</option></select>` : '') +
     `<input data-lnote="${id}" value="${esc(l.note || '')}" maxlength="80" placeholder="Your note, e.g. left of the sink" aria-label="Note for ${who}">`;
    const spec = p ? specMods(p) : [], mods = p && isDiy(l) && !l.unavailable ? l.modification_ids.map(x => D.mods[p.id].find(y => y.modification_id === x)) : [];
-   return `<tr class="line ${l.unavailable ? 'bad' : ''}"><td>${d.sku ? `<b>${esc(d.sku)}</b> · ` : ''}${esc(d.title)} <button type="button" class="rm" data-rm="${id}" aria-label="Remove ${who}">Remove</button>${l.unavailable ? `<span class="why">This one doesn't come in ${esc(lookLabel(door().finish))}. Please remove it.</span>` : ''}${l.upgrade_id ? '<div class="small mute">5-piece drawer fronts</div>' : ''}${mods.map(x => `<div class="small mute">+ ${esc(modName(x))}${l.mod_sizes && l.mod_sizes[x.modification_id] ? ' to ' + esc(l.mod_sizes[x.modification_id]) : ''}${spec.includes(x.modification_id) ? ' (from your specs)' : ''}${rule(x.modification_id).not_returnable ? ' <span class="nr">not returnable</span>' : ''}</div>`).join('')}<div class="ln">${pick}</div></td>
+   return `<tr class="line ${l.unavailable ? 'bad' : ''}"><td>${rowPic(l)}${d.sku ? `<b>${esc(d.sku)}</b> · ` : ''}${esc(d.title)} <button type="button" class="rm" data-rm="${id}" aria-label="Remove ${who}">Remove</button>${l.unavailable ? `<span class="why">This one doesn't come in ${esc(lookLabel(door().finish))}. Please remove it.</span>` : ''}${l.upgrade_id ? '<div class="small mute">5-piece drawer fronts</div>' : ''}${mods.map(x => `<div class="small mute">+ ${esc(modName(x))}${l.mod_sizes && l.mod_sizes[x.modification_id] ? ' to ' + esc(l.mod_sizes[x.modification_id]) : ''}${spec.includes(x.modification_id) ? ' (from your specs)' : ''}${rule(x.modification_id).not_returnable ? ' <span class="nr">not returnable</span>' : ''}</div>`).join('')}<div class="ln">${pick}</div></td>
     <td class="r ctl"><div class="qty"><button type="button" data-lq="-1" data-id="${id}" aria-label="One fewer ${who}">−</button><span>${l.quantity}</span><button type="button" data-lq="1" data-id="${id}" aria-label="One more ${who}">+</button></div></td>
     ${priced ? `<td class="r">${l.quantity > 1 ? `<span class="mute small">${price(d.unit_price)} each</span><br>` : ''}<b>${price(d.unit_price * l.quantity)}</b></td>` : ''}</tr>`;
   }).join('');
  }).join('');
  const tk = toeKick(lines);
- body.innerHTML = `<div class="kit" id="kit" hidden></div><table class="qt"><thead><tr><th>Item</th><th class="r">Qty</th>${priced ? '<th class="r">Price</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>
+ body.innerHTML = `<table class="qt"><thead><tr><th>Item</th><th class="r">Qty</th>${priced ? '<th class="r">Price</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>
   ${tk ? `<div class="custom"><div><b>Add toe kick boards?</b>You have ${tk.width}" of floor cabinets, which takes ${plural(tk.need, 'board')} (TK8, 94-1/2" long). Leave them out if you're using your own.</div><button type="button" class="btn" data-tk="${tk.id}" data-n="${tk.add}">Add ${plural(tk.add, 'board')}</button></div>` : ''}
   <p class="privacy">Rooms and notes are for you and our team. The manufacturer doesn't get them, so they won't be on your boxes. Hinge sides do go to the manufacturer. <button type="button" class="lnk" id="print">Print my list</button></p>
   <div class="next" style="justify-content:flex-start;margin-top:8px"><button class="btn" data-go="4" type="button">Add more cabinets</button></div>`;
@@ -842,7 +878,6 @@ function quote() {
  $('moved').innerHTML = mineP && S.q.changes && S.q.changes.length ? `<div class="sbox moved"><h3>We updated your price</h3><ul>${S.q.changes.map(x => '<li>' + moved(x) + '</li>').join('')}</ul></div>` : '';
  $('totals').innerHTML = `<div class="totcard"><h3>Your quote</h3><dl><dt>Items</dt><dd>${DL.cart.count()}</dd><dt>Lead time</dt><dd>${esc(leadNow())}</dd>${S.q && S.q.number ? `<dt>Quote number</dt><dd>DL-${esc(String(S.q.number))}</dd>` : ''}<dt>${mineP || !priced ? 'Your price' : 'Estimated total'}</dt><dd>${mineP ? price(todays()) : priced ? price(total) : S.q && S.q.saved && !dirty() ? 'We\'ll contact you' : 'Shows when you save'}</dd></dl><p>Lead time is counted from payment in full with your signed sample door. Tax and delivery are added on your invoice.${pend ? ' <b>Trade pricing pending approval.</b> This total doesn\'t include your trade discount yet.' : ''}${S.glove ? ' White glove requested: we\'ll contact you about custom sizes.' : ''}</p><p>${PRICENOTE}</p></div>`;
  $('samp5').innerHTML = sampBox();
- const kit = $('kit'); DL.kitchen.render(kit);
 }
 const todays = () => { const p = S.q.price || {}; return p.total != null ? p.total : S.q.state === 'priced' ? S.q.total : null; };
 // Where the quote stands, above the buttons.
@@ -920,6 +955,8 @@ page.addEventListener('click', e => {
  else if (d.seedoor) doorD(d.seedoor);
  else if (d.usedoor) { dlg.close(); setSpec('door', d.usedoor); }
  else if (d.spec) setSpec(d.spec, d.val);
+ else if (d.more) moreD(+d.more);
+ else if (d.dv) dview(d.dv);
  else if (d.zoom) { openD(`<h3 id="dlgt">${esc(d.cap)}</h3><div class="dbig one"><div class="dphoto" style="background-size:contain;background-position:center;background-repeat:no-repeat" data-photo="${esc(d.zoom)}"${lineArt(d.zoom)}></div></div>`); DL.photos.paint(dlg); }
  else if (d.room !== undefined) { S.room = d.room; save(); render(); }
  else if (t.id === 'glove') { S.glove = !S.glove; save(); render(); }
