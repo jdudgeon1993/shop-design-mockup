@@ -39,7 +39,7 @@ const MAKERS = {
  amer: { name: 'STRUCTURE|3', line: 'American Series', box: '.5" Framed Plywood', vendor: 2, img: 'room-american.webp', level: 1, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'All-Plywood Framed Cabinet, Full-Overlay Shaker Door, Painted Colors',
   facts: [['Door', 'Loveland shaker with a 3" wide frame (stiles and rails)'], ['Door material', 'Painted, solid maple frame with an HDF center panel'], ['Overlay', 'Full, 1/4" of cabinet frame shows'], ['Box', '1/2" plywood, white interior'], ['Drawers', 'Solid wood dovetail, full-extension soft-close undermount glides'], ['Finishes', 'Painted']] },
  s3: { name: 'STRUCTURE|3', line: 'Euro Series', box: '.75" Frameless Plywood', vendor: 2, img: 'room-s3.webp', level: 2, lead: [['Flat-pack', '1–2 weeks'], ['Assembled', '2–3 weeks']], blurb: 'All-Plywood Frameless Cabinet, Full-Overlay Slab or Slim Shaker Door, ' + TFL + ' (TFL) and Supermatte Lacquer',
-  facts: [['Door', 'Aspen flat slab, or Vail slim shaker'], ['Door material', TFL + ' (TFL), or Supermatte Lacquer for Bone'], ['Overlay', 'Doors and drawer fronts cover 99% of the face of the cabinet'], ['Box', '3/4" frameless eucalyptus plywood with 2 interior melamine colors (White and Grey)'], ['Drawers', 'White or Grey, double-wall steel with undermount full-extension soft-close guides'], ['Cabinet ends', 'Unfinished. End panels are sold separately'], ['Finishes', 'Light Oak, Walnut, Horizon, Bone, Strata']] }
+  facts: [['Door', 'Aspen flat slab, or Vail slim shaker'], ['Door material', TFL + ' (TFL), or Supermatte Lacquer for Bone and Taupe'], ['Overlay', 'Doors and drawer fronts cover 99% of the face of the cabinet'], ['Box', '3/4" frameless eucalyptus plywood with 2 interior melamine colors (White and Grey)'], ['Drawers', 'White or Grey, double-wall steel with undermount full-extension soft-close guides'], ['Cabinet ends', 'Unfinished. End panels are sold separately'], ['Finishes', 'Light Oak, Walnut, Horizon, Bone, Taupe, Strata']] }
 };
 const isCnc = () => !!S.maker && MAKERS[S.maker].vendor === 1;
 const fullName = m => MAKERS[m].name + ' ' + MAKERS[m].line;
@@ -84,7 +84,8 @@ const SPECS = {
   { id: 'door', t: 'Door Style Specifications', short: 'Door style', door: 1, opts: [
    euro('aspen-lo', 18, 'Aspen', 'Light Oak', 'Slab door', 'aspen-lightoak', 'sw-lightoak.webp'), euro('aspen-wal', 48, 'Aspen', 'Walnut', 'Slab door', 'aspen-walnut', 'sw-walnut.webp'),
    euro('aspen-hz', 21, 'Aspen', 'Horizon', 'Slab door', 'aspen-horizon', 'sw-horizon.webp'),
-   euro('aspen-bone', 30, 'Aspen', 'Bone', 'Slab door, Supermatte Lacquer', 'aspen-bone', 'sw-bone.webp', 'Supermatte Lacquer'), euro('vail-st', 22, 'Vail', 'Strata', 'Slim shaker', 'vail-strata', 'sw-strata-slim.webp')] },
+   euro('aspen-bone', 30, 'Aspen', 'Bone', 'Slab door, Supermatte Lacquer', 'aspen-bone', 'sw-bone.webp', 'Supermatte Lacquer'),
+   euro('aspen-taupe', 31, 'Aspen', 'Taupe', 'Slab door, Supermatte Lacquer', 'aspen-taupe', 'sw-taupe.webp', 'Supermatte Lacquer'), euro('vail-st', 22, 'Vail', 'Strata', 'Slim shaker', 'vail-strata', 'sw-strata-slim.webp')] },
   { id: 'front', t: 'Drawer front', fixed: 'Matches your door style.', sum: 'Matches door' },
   { id: 'interior', t: 'Interior', row: 1, opts: [{ id: 'white', b: 'White melamine', s: 'Standard.' }, { id: 'grey', b: 'Grey melamine', s: 'Same price as white.' }],
    imgs: [['s3-interior-grey.webp', 'Grey melamine interior'], ['s3-drawers-grey.webp', 'Grey steel drawers come with it']], note: 'The outside ends of the cabinets come unfinished. Where an end will show, add an end panel from Panels and fillers. They\'re sold separately.' },
