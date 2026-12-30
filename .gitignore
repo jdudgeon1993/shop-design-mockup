@@ -1,2 +1,3 @@
 node_modules/
 server/.env
+diy-wizard/draw/three.min.js

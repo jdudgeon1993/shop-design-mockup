@@ -42,13 +42,6 @@
         h1, h2 { font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; }
         .intro-heading { margin: 0 0 24px; font-size: clamp(30px, 4.5vw, 42px); }
 
-        .kitchen-wrap { display: grid; gap: 14px; margin: 0 0 24px; }
-        @media (min-width: 900px) { .kitchen-wrap.two { grid-template-columns: 1fr 1fr; } }
-        .dl-kitchen-fig { margin: 0; padding: 14px 16px 12px; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(180deg, rgba(var(--ink),0.05), rgba(var(--ink),0.015)); }
-        .dl-kitchen-fig figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 12px; }
-        .dl-kitchen-fig figcaption b { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--gold); }
-        .dl-kitchen-fig figcaption span { color: var(--muted); }
-        .dl-kitchen-fig svg { max-height: 240px; margin: 0 auto; }
 
         /* Same 4-step bar as the DIY Shop; the cart is step 4 (Review). */
         .stepper { list-style: none; display: flex; gap: 6px; margin: 0 0 28px; padding: 0; overflow-x: auto; }
@@ -192,7 +185,6 @@
         <section id="cart-view">
             <p class="kicker">Your Cart</p>
             <h1 class="intro-heading">Review your quote request</h1>
-            <div class="kitchen-wrap" id="kitchen-wrap" hidden aria-live="polite"></div>
 
             <div class="empty" id="empty" hidden>
                 <p>Your cart is empty. Here are two ways to fill it.</p>
@@ -331,14 +323,7 @@
                 DL.photos.paint(root);
             });
         }
-        function paintKitchen() {
-            var wrap = document.getElementById('kitchen-wrap');
-            DL.kitchen.render(wrap).then(function () {
-                wrap.classList.toggle('two', wrap.querySelectorAll('figure').length > 1);
-            });
-        }
         function render() {
-            paintKitchen();
             var lines = DL.cart.lines();
             document.getElementById('empty').hidden = lines.length > 0;
             document.getElementById('layout').hidden = lines.length === 0;
