@@ -23,6 +23,7 @@
         { href: '/collections/', label: 'Curated Collections' },
         { href: '/closets/', label: 'Closets' },
         { href: '/samples/', label: 'Order Samples' },
+        { href: '/lab-index/', label: 'Lab Index' },
         { href: '/inside-the-lab/', label: 'Inside the Lab' },
         { href: '/resources/', label: 'Resources' },
         { href: '/about/', label: 'About Us' }

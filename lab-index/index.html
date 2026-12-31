@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="/Assets/site-gate.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/Assets/dl-theme.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Montserrat:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="/Assets/dl-header.css">
+    <title>Lab Index - Design Lab</title>
+    <meta name="description" content="Every Design Lab color, door style and material in one place. See each one up close and where to find it.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Design Lab">
+    <meta property="og:title" content="Lab Index | Design Lab">
+    <meta property="og:description" content="Every Design Lab color, door style and material in one place.">
+    <meta property="og:url" content="https://shopdesignlab.com/lab-index/">
+    <meta property="og:image" content="https://shopdesignlab.com/lab-index/img/hero.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#2b211b">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/Assets/Logos/apple-touch-icon.png">
+    <!-- Lab Index (12/31): the colors, door styles and materials we offer today, in the DIY Shop and Curated Collections.
+         colors.js holds the list (how to add a color is at its top), lab-index.js draws the page. -->
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-padding-top: calc(var(--sh-stick) + 16px); scroll-behavior: smooth; }
+        html.li-open { overflow: hidden; }
+        html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+        .li, .li-dlg { --soft: #5d5047; --line: #d3c6b3; font: 16px/1.55 var(--font-body); }
+        :is(.li, .li-dlg) :is(h1, h2, h3) { font-family: var(--font-display); font-weight: 400; line-height: 1.08; margin: 0; text-wrap: balance; }
+        :is(.li, .li-dlg) p { margin: 0; }
+        :is(.li, .li-dlg) img { display: block; max-width: 100%; }
+        :is(.li, .li-dlg) button { font: inherit; color: inherit; cursor: pointer; }
+        :is(.li, .li-dlg) :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+        .li-in { max-width: 1240px; margin: auto; padding-inline: clamp(16px, 4vw, 48px); }
+
+        .li-hero { position: relative; background: #2b211b; color: #fff; display: grid; min-height: clamp(330px, 46vh, 500px); align-items: end; }
+        .li-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+        .li-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #1d1511e6, #1d1511a8 45%, #1d151100 80%); }
+        .li-hero .li-in { position: relative; z-index: 1; width: 100%; padding-block: 36px; }
+        .li-hero h1 { font-size: clamp(42px, 6vw, 68px); }
+        .li-hero p { max-width: 30em; margin-top: 12px; font-size: 17px; }
+
+        .li-fam { display: grid; grid-template-columns: repeat(var(--n), 1fr); }
+        .li-fam button { position: relative; height: 118px; border: 0; padding: 0; background: none; text-align: left; }
+        .li-fam img { width: 100%; height: 100%; object-fit: cover; }
+        .li-fam span { position: absolute; inset: auto 0 0; background: var(--surface); padding: 9px 10px; font-size: 13px; font-weight: 600; line-height: 1.25; min-height: 44px; display: flex; align-items: center; border-right: 1px solid var(--line); }
+        .li-fam button:hover span { background: var(--bg-2); }
+        .li-fam :focus-visible { outline-offset: -4px; z-index: 1; }
+
+        .li-newbox { padding-block: 36px 4px; }
+        .li-newbox h2 { font-size: 28px; }
+        .li-newbox button { display: flex; gap: 16px; align-items: center; width: min(100%, 560px); margin-top: 16px; text-align: left; background: var(--surface); border: 1px solid var(--line); padding: 12px; border-radius: 4px; }
+        .li-newbox button:hover { border-color: var(--gold); }
+        .li-newbox img { height: 104px; }
+        .li-newbox b { font: 400 23px/1.1 var(--font-display); display: block; }
+        .li-newbox small { font-size: 14px; color: var(--soft); }
+
+        .li-tabs { display: inline-flex; margin-top: 32px; border: 1px solid var(--text); border-radius: 4px; overflow: hidden; }
+        .li-tabs button { border: 0; background: none; min-height: 46px; padding: 0 20px; font-weight: 600; font-size: 15px; }
+        .li-tabs button:focus-visible { outline-offset: -5px; }
+        .li-tabs [aria-pressed=true] { background: var(--text); color: var(--surface); }
+        .li-tabs [aria-pressed=true]:focus-visible { outline-color: #d9b56a; }
+
+        .li-block { padding-top: 34px; }
+        .li-block > h2 { font-size: 34px; }
+        .li-block > h2:focus { outline: none; }
+        .li-block > h2 small { font: 500 14px var(--font-body); color: var(--soft); margin-left: 6px; }
+        .li-block > p { max-width: 62ch; margin-top: 8px; color: var(--soft); }
+        .li-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 22px 16px; margin-top: 18px; }
+        .li-card { align-self: start; border: 0; background: none; padding: 0; text-align: left; display: block; min-width: 0; }
+        .li-card i { display: block; aspect-ratio: 4/3; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; background: var(--bg-2); }
+        .li-card i img { width: 100%; height: 100%; object-fit: cover; }
+        .li-card.door i { aspect-ratio: 4/5; border-color: transparent; display: grid; place-items: center; }
+        .li-card.door i img { width: auto; height: auto; max-width: 74%; max-height: 84%; object-fit: contain; box-shadow: 0 4px 14px #2b211b33; min-height: 0; }
+        .li-card:hover i { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+        .li-card b { display: block; margin-top: 9px; font-weight: 600; line-height: 1.3; }
+        .li-card small { display: block; font-size: 14px; color: var(--soft); line-height: 1.4; }
+        .li-card .where { color: var(--gold); font-weight: 600; }
+
+        .li-help { background: var(--bg-2); margin-top: 64px; padding-block: 44px; }
+        .li-help .li-in { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
+        .li-help h2 { font-size: 32px; }
+        .li-help p { margin-top: 6px; max-width: 56ch; }
+        .li-act { display: flex; flex-wrap: wrap; gap: 12px; }
+        .li-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; background: var(--gold); color: var(--on-gold); text-decoration: none; font-weight: 600; border-radius: 4px; border: 1px solid var(--gold); }
+        .li-btn:hover { background: #63471a; }
+        .li-btn.two { background: none; color: var(--gold); }
+        .li-btn.two:hover { background: var(--bg-2); }
+        .li-help .li-btn.two:hover { background: var(--surface); }
+
+        .li-dlg { border: 0; padding: 0; width: min(1060px, 100vw - 24px); max-width: none; max-height: min(92dvh, 900px); background: var(--surface); color: var(--text); border-radius: 6px; overscroll-behavior: contain; }
+        .li-dlg::backdrop { background: #1d1511b8; }
+        .li-d { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+        .li-pic { background: var(--bg-2); display: grid; justify-items: center; align-content: start; padding: 36px 28px; }
+        .li-pic img { max-height: 600px; max-width: min(100%, 340px); box-shadow: 0 8px 28px #2b211b40; }
+        .li-txt { padding: 30px 32px 32px; min-width: 0; }
+        .li-txt h2 { font-size: 40px; padding-right: 52px; }
+        .li-txt h3 { font: 600 15px var(--font-body); margin: 24px 0 10px; }
+        .li-tag { display: inline-block; margin-top: 14px; padding: 5px 12px; border-radius: 99px; font-size: 14px; font-weight: 600; background: var(--bg-2); }
+        .li-tag.dark { background: var(--text); color: var(--bg); }
+        .li-txt dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 18px 0 0; font-size: 15px; }
+        .li-txt dt { color: var(--soft); }
+        .li-txt dd { margin: 0; font-weight: 500; }
+        .li-th { display: flex; flex-wrap: wrap; gap: 10px; }
+        .li-th button { border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 6px; width: 92px; font-size: 13px; line-height: 1.25; display: grid; gap: 6px; align-content: start; justify-items: center; font-weight: 500; }
+        .li-th img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+        .li-th [aria-current=true] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+        .li-txt .li-act { margin-top: 26px; }
+        .li-fine { font-size: 14px; color: var(--soft); }
+        .li-txt .li-fine { margin-top: 14px; }
+        .li-room { margin-top: 24px; border-radius: 4px; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+        .li-cur { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+        .li-cur a { color: inherit; text-decoration: none; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fff; padding-bottom: 12px; }
+        .li-cur a:hover { border-color: var(--gold); }
+        .li-cur img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+        .li-cur b, .li-cur small { display: block; padding: 0 14px; }
+        .li-cur b { margin-top: 10px; font-weight: 600; }
+        .li-cur small { font-size: 14px; color: var(--soft); }
+        .li-dlg .li-x { position: sticky; top: 0; display: block; margin: 0 0 -48px auto; z-index: 3; width: 48px; height: 48px; border: 0; background: var(--surface); font-size: 28px; line-height: 1; border-radius: 0 6px 0 6px; }
+        .li-dlg .li-x:focus-visible { outline-offset: -4px; }
+
+        @media (max-width: 860px) {
+            .li-fam { grid-template-columns: repeat(3, 1fr); } .li-fam button { height: 108px; }
+            .li-newbox img { height: 72px; }
+            .li-d { grid-template-columns: 1fr; } .li-pic { padding: 20px; } .li-pic img { max-height: 300px; max-width: 220px; }
+            .li-txt { padding: 22px 18px 26px; } .li-txt h2 { font-size: 33px; }
+        }
+        @media (max-width: 480px) {
+            .li-tabs { display: flex; } .li-tabs button { flex: 1; padding: 0 6px; }
+            .li-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+            .li-hero::after { background: linear-gradient(0deg, #1d1511eb, #1d151155); }
+            .li-act, .li-btn { width: 100%; } .li-th button { width: calc(33.33% - 7px); }
+        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+</head>
+<body>
+    <script src="/Assets/dl-header.js"></script>
+<main id="main" class="li">
+    <div class="li-hero"><img src="/lab-index/img/hero.webp" alt="Kitchen with Ocean Blue shaker cabinets" width="1400" height="875" fetchpriority="high">
+        <div class="li-in"><h1>Lab Index</h1><p>Our colors, door styles and materials, all in one place. Tap one to see it up close and where to find it.</p></div></div>
+    <div class="li-fam" id="li-fam" role="group" aria-label="Jump to a color family"></div>
+    <div class="li-in">
+        <div class="li-newbox"><h2>New door style</h2><div id="li-new"></div></div>
+        <div class="li-tabs" id="li-tabs" role="group" aria-label="Browse by"><button type="button" data-tab="color" aria-pressed="true">Colors</button><button type="button" data-tab="door" aria-pressed="false">Door styles</button><button type="button" data-tab="mat" aria-pressed="false">Materials</button></div>
+        <div id="li-out"></div>
+    </div>
+    <div class="li-help"><div class="li-in"><div><h2>Not sure which color?</h2><p>Screens change how a color looks. See it in your own light first, or ask a designer.</p></div>
+        <div class="li-act"><a class="li-btn" href="/samples/">Order a sample</a><a class="li-btn two" href="/connect/">Talk to a designer</a></div></div></div>
+</main>
+<dialog class="li-dlg" id="li-dlg" aria-labelledby="li-dt"></dialog>
+<script src="/lab-index/colors.js"></script>
+<script src="/lab-index/lab-index.js"></script>
+<script src="/Assets/dl-footer.js"></script>
+</body>
+</html>

@@ -118,7 +118,7 @@
 .sh-menu a[aria-current="page"] { color: var(--gold); }
 .sh-menu .sh-connect { margin-top: 16px; height: 48px; }
 
-/* Eight links (Closets, Order Samples, Inside the Lab added 11/27): tighter as the screen narrows. In the slim row
+/* Nine links (Closets, Order Samples, Inside the Lab added 11/27, Lab Index 12/31): tighter as the screen narrows. In the slim row
    the wordmark gives way to the DL mark, and under 1440px "My project" waits in the tall header and footer. */
 @media (min-width: 1121px) and (max-width: 1600px) {
     .sh-nav { gap: 30px; }
@@ -130,6 +130,10 @@
     .site-header.is-slim .sh-nav { gap: 18px; }
     .site-header.is-slim .sh-nav a { font-size: 11px; letter-spacing: .08em; }
     .site-header.is-slim .sh-proj { display: none; }
+}
+@media (min-width: 1121px) and (max-width: 1240px) {
+    .site-header.is-slim { column-gap: 14px; padding-inline: 3%; }
+    .site-header.is-slim .sh-nav { gap: 13px; }
 }
 @media (max-width: 1120px) {
     .site-header, .site-header.is-slim {
@@ -171,8 +175,10 @@
 .dl-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 14px; }
 .dl-footer ul a { color: var(--text); text-decoration: none; display: inline-block; padding-block: 6px; }
 .dl-footer a:hover, .dl-footer a:focus-visible { color: var(--gold); }
+.df-news, .df-signup input { min-width: 0; }
 .df-signup { display: flex; gap: 8px; margin-top: 14px; }
 .df-signup input {
+    width: 100%;
     flex: 1; min-width: 0; height: 44px; border-radius: 999px; border: 1px solid rgba(var(--ink), .2);
     background: var(--surface); color: var(--text); padding: 0 16px; font: inherit; font-size: 14px;
 }
