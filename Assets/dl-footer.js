@@ -25,6 +25,7 @@
                     '<li><a href="/collections/">Curated Collections</a></li>' +
                     '<li><a href="/closets/">Closets</a></li>' +
                     '<li><a href="/samples/">Order Samples</a></li>' +
+                    '<li><a href="/lab-index/">Lab Index</a></li>' +
                     '<li><a href="/cart/">Your Cart</a></li></ul></div>' +
                 '<div><h2>Learn</h2><ul>' +
                     '<li><a href="/resources/">Resource Library</a></li>' +
