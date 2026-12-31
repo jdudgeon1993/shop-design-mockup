@@ -21,9 +21,9 @@ const FLOW = [
 const TFL = 'Thermal Fused Laminate';
 // What a door's pop-up says: door style first, then the finish.
 const says = (style, finish) => [['Door style', style], ['Finish', finish]];
-const lux = (id, b, s, key, mat) => ({ id: key, finish: id, b, s, img: 'door-luxor-' + key + '-md.webp', lg: 'door-luxor-' + key + '-lg.webp', facts: says('Luxor shaker w/Soft Close Hinges', b + ': ' + s + (mat ? ', ' + mat : '')) });
-const glen = (id, b, s, key, mat, hex) => ({ id: key, finish: id, b, s, hex, img: 'door-glencove-' + key + '-md.webp', lg: 'door-glencove-' + key + '-lg.webp', facts: says('Glencove shaker w/Soft Close Hinges', b + ': ' + s + (mat ? ', ' + mat : '')) });
-const amer = (id, b, key, hex) => ({ id: key, finish: id, b, s: 'Painted', hex, img: 'door-american-' + key + '-md.webp', lg: 'door-american-' + key + '-lg.webp', facts: says('Loveland shaker', b + ': Painted, solid maple frame with an HDF center panel'), nb: 'Handles aren\'t included.' });
+const lux = (id, b, s, key, mat) => ({ id: key, finish: id, b, s, img: 'door-luxor-' + key + '-md.webp', lg: 'door-luxor-' + key + '-lg.webp', sw: 'sw-luxor-' + key + '.webp', facts: says('Luxor shaker w/Soft Close Hinges', b + ': ' + s + (mat ? ', ' + mat : '')) });
+const glen = (id, b, s, key, mat, hex) => ({ id: key, finish: id, b, s, hex, img: 'door-glencove-' + key + '-md.webp', lg: 'door-glencove-' + key + '-lg.webp', sw: 'sw-glencove-' + key + '.webp', facts: says('Glencove shaker w/Soft Close Hinges', b + ': ' + s + (mat ? ', ' + mat : '')) });
+const amer = (id, b, key, hex) => ({ id: key, finish: id, b, s: 'Painted', hex, img: 'door-american-' + key + '-md.webp', lg: 'door-american-' + key + '-lg.webp', sw: 'sw-american-' + key + '.webp', facts: says('Loveland shaker', b + ': Painted, solid maple frame with an HDF center panel') });
 // mat: what it's made of, when it isn't TFL.
 const euro = (id, finish, style, color, s, key, sw, mat) => ({ id, finish, b: style + ' · ' + color, s, img: 'door-' + key + '-md.webp', lg: 'door-' + key + '-lg.webp', sw, facts: says(style + ' w/Soft Close Hinges', color + ': ' + (mat || TFL + ' (TFL)')) });
 
@@ -82,10 +82,10 @@ const SPECS = {
  s3: [
   { id: 'build', t: 'Assembled or flat-pack', row: 1, opts: [{ id: 'flat', b: 'Flat-pack', s: 'Ships in 1–2 weeks. You put it together.', info: 'flat', lead: '1–2 weeks' }, { id: 'asm', b: 'Assembled', s: 'Ships in 2–3 weeks. Built before it ships.', info: 'asm', lead: '2–3 weeks' }] },
   { id: 'door', t: 'Door Style Specifications', short: 'Door style', door: 1, opts: [
-   euro('aspen-lo', 18, 'Aspen', 'Light Oak', 'Slab door', 'aspen-lightoak', 'sw-lightoak.webp'), euro('aspen-wal', 48, 'Aspen', 'Walnut', 'Slab door', 'aspen-walnut', 'sw-walnut.webp'),
-   euro('aspen-hz', 21, 'Aspen', 'Horizon', 'Slab door', 'aspen-horizon', 'sw-horizon.webp'),
-   euro('aspen-bone', 30, 'Aspen', 'Bone', 'Slab door, Supermatte Lacquer', 'aspen-bone', 'sw-bone.webp', 'Supermatte Lacquer'),
-   euro('aspen-taupe', 31, 'Aspen', 'Taupe', 'Slab door, Supermatte Lacquer', 'aspen-taupe', 'sw-taupe.webp', 'Supermatte Lacquer'), euro('vail-st', 22, 'Vail', 'Strata', 'Slim shaker', 'vail-strata', 'sw-strata-slim.webp')] },
+   euro('aspen-lo', 18, 'Aspen', 'Light Oak', 'Slab door', 'aspen-lightoak', 'sw-aspen-lightoak.webp'), euro('aspen-wal', 48, 'Aspen', 'Walnut', 'Slab door', 'aspen-walnut', 'sw-aspen-walnut.webp'),
+   euro('aspen-hz', 21, 'Aspen', 'Horizon', 'Slab door', 'aspen-horizon', 'sw-aspen-horizon.webp'),
+   euro('aspen-bone', 30, 'Aspen', 'Bone', 'Slab door, Supermatte Lacquer', 'aspen-bone', 'sw-aspen-bone.webp', 'Supermatte Lacquer'),
+   euro('aspen-taupe', 31, 'Aspen', 'Taupe', 'Slab door, Supermatte Lacquer', 'aspen-taupe', 'sw-aspen-taupe.webp', 'Supermatte Lacquer'), euro('vail-st', 22, 'Vail', 'Strata', 'Slim shaker', 'vail-strata', 'sw-vail-strata.webp')] },
   { id: 'front', t: 'Drawer front', fixed: 'Matches your door style.', sum: 'Matches door' },
   { id: 'interior', t: 'Interior', row: 1, opts: [{ id: 'white', b: 'White melamine', s: 'Standard.' }, { id: 'grey', b: 'Grey melamine', s: 'Same price as white.' }],
    imgs: [['s3-interior-grey.webp', 'Grey melamine interior'], ['s3-drawers-grey.webp', 'Grey steel drawers come with it']], note: 'The outside ends of the cabinets come unfinished. Where an end will show, add an end panel from Panels and fillers. They\'re sold separately.' },
