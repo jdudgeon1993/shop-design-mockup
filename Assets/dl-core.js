@@ -344,7 +344,7 @@
                     '<h3>' + escapeHtml(s.name) + '</h3><p class="dlg-tag">' + escapeHtml(s.tagline || '') + '</p>' +
                     '<p>' + escapeHtml(s.customer_description || '') + '</p>' +
                     '<div class="dlg-fins">' + fins.map(function (f) {
-                        return '<span><i style="background:' + escapeHtml(f.swatch_hex || '#777') + '"></i>' + escapeHtml(f.name) + '</span>';
+                        return '<span><i style="background:' + finishBg(f) + '"></i>' + escapeHtml(f.name) + '</span>';
                     }).join('') + '</div></div>';
             }).join('');
             el.querySelector('[data-gloss]').innerHTML = GLOSSARY.map(function (g) {
@@ -358,6 +358,26 @@
             el.querySelector('.dlg-close').focus();
         }
     };
+
+    // ---------- Door pictures ----------
+    // Finish id -> the door's pictures in /diy-wizard/img/: door-<name>-md.webp, door-<name>-lg.webp and sw-<name>.webp (just the
+    // color). The DIY page, samples and collections share them, and PRO loads them from here too. A finish that isn't listed has no
+    // picture, so pages fall back to drawing the door in its color.
+    var DOORS = {
+        1: 'luxor-smoky', 2: 'luxor-misty', 3: 'luxor-harvest', 4: 'luxor-white', 5: 'luxor-espresso', 6: 'glencove-sleek', 7: 'glencove-saddle',
+        45: 'american-white', 46: 'american-green', 47: 'american-blue', 49: 'american-misty',
+        12: 'aspen-palosanto', 18: 'aspen-lightoak', 19: 'aspen-darkoak', 20: 'aspen-strata', 21: 'aspen-horizon', 48: 'aspen-walnut', 30: 'aspen-bone', 31: 'aspen-taupe',
+        22: 'vail-strata', 24: 'vail-horizon', 23: 'denver-strata', 25: 'denver-horizon'
+    };
+    function doorPic(finishId, size) {   // size: 'md' (default), 'lg' or 'sw'
+        var n = DOORS[finishId];
+        return n ? '/diy-wizard/img/' + (size === 'sw' ? 'sw-' + n : 'door-' + n + '-' + (size || 'md')) + '.webp' : '';
+    }
+    // CSS background for a color dot: the real finish, over its flat color while the picture loads.
+    function finishBg(f) {
+        var p = doorPic(f.id, 'sw'), hex = /^#[0-9a-f]{3,8}$/i.test(f.swatch_hex || '') ? f.swatch_hex : '#777';
+        return p ? hex + ' url(' + p + ') center/cover' : hex;
+    }
 
     // ---------- Product photos ----------
     // Photos live in the PRIVATE `product-images` bucket. public.product_images says
@@ -645,6 +665,8 @@
         agentMode: false, // the old Help Desk shopping mode was retired 11/18 (agents now work in Design Lab PRO)
         lookGuard: lookGuard,
         doorSvg: doorSvg,
+        doorPic: doorPic,
+        finishBg: finishBg,
         doorGuide: doorGuide,
         photos: photos,
         kitchen: kitchen

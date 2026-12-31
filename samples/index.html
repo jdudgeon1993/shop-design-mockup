@@ -72,6 +72,8 @@
         .style { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; padding: 18px; border: 1px solid rgba(var(--ink), .13); border-radius: 16px; background: var(--surface); }
         .door { width: 112px; height: 168px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--sunk); overflow: hidden; }
         .door svg { width: 78%; height: auto; }
+        .door.real { height: 134px; border-radius: 0; }
+        .door img { width: 100%; height: 100%; object-fit: cover; }
         .door.has-photo { background-color: #fff; }
         .door.painted svg { display: none; }
         .style h3 { font-size: 24px; }
@@ -270,10 +272,10 @@
 
     function doorHtml(s) {
         var f = data.finById[shown[s.id]] || data.fins[s.id][0];
-        var row = photoRows.length ? DL.photos.pickRow(photoRows, { doorSample: true, styleId: s.id, finishId: f.id, strictFinish: true }) : null;
-        return '<div class="door' + (row ? ' has-photo is-loading' : '') + '"' + (row ? ' data-photo="' + esc(row.storage_path) + '"' : '') +
-            ' role="img" aria-label="' + esc(s.name + ' door in ' + f.name) + '">' +
-            DL.doorSvg(s.door_profile, s.drawer_profile, f.swatch_hex, { label: '', doorOnly: true }) + '</div>';
+        var pic = DL.doorPic(f.id), row = !pic && photoRows.length ? DL.photos.pickRow(photoRows, { doorSample: true, styleId: s.id, finishId: f.id, strictFinish: true }) : null;
+        return '<div class="door' + (pic ? ' real' : '') + (row ? ' has-photo is-loading' : '') + '"' + (row ? ' data-photo="' + esc(row.storage_path) + '"' : '') +
+            ' role="img" aria-label="' + esc(s.name + ' door in ' + f.name) + '">' + (pic ? '<img src="' + pic + '" alt="" loading="lazy" width="112" height="134">' :
+            DL.doorSvg(s.door_profile, s.drawer_profile, f.swatch_hex, { label: '', doorOnly: true })) + '</div>';
     }
 
     function render() {
@@ -311,7 +313,7 @@
                                     var on = isPicked(s.id, f.id, cur);
                                     var also = types.filter(function (t) { return t !== cur && isPicked(s.id, f.id, t); }).map(function (t) { return TYPES[t].label; });
                                     return '<li><button type="button" data-pick="' + f.id + '" aria-pressed="' + on + '" aria-label="' + esc(f.name + ', ' + TYPES[cur].name) + '">' +
-                                        '<span class="c" style="background:' + esc(f.swatch_hex || '#999') + '"></span><span>' + esc(f.name) +
+                                        '<span class="c" style="background:' + DL.finishBg(f) + '"></span><span>' + esc(f.name) +
                                         (also.length ? '<span class="also">+ ' + esc(also.join(', ')) + '</span>' : '') + '</span></button></li>';
                                 }).join('') + '</ul>';
                         })() + '</div></article>';
@@ -333,7 +335,7 @@
         $('form').hidden = !n || !$('done').hidden;
         $('picked').innerHTML = picked.map(function (p, i) {
             var s = data.styleById[p.s], f = data.finById[p.f], v = data.vendors.filter(function (x) { return x.id === vendorOf(s); })[0];
-            return '<li><span class="dot" style="background:' + esc(f.swatch_hex || '#999') + '"></span><span><b>' + esc(s.name) + ' · ' + esc(f.name) + '</b><small>' +
+            return '<li><span class="dot" style="background:' + DL.finishBg(f) + '"></span><span><b>' + esc(s.name) + ' · ' + esc(f.name) + '</b><small>' +
                 esc(TYPES[p.t].name + (v ? ' · ' + v.name : '')) + '</small></span><button class="x" type="button" data-rm="' + i + '" aria-label="Remove ' + esc(s.name + ' ' + f.name + ' ' + TYPES[p.t].name) + '">×</button></li>';
         }).join('');
     }

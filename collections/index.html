@@ -358,6 +358,7 @@
         .style-opt:hover, .style-opt:focus-visible { border-color: var(--gold); outline: none; }
         .style-opt[aria-pressed="true"] { background: rgba(var(--gold-rgb),0.12); border-color: var(--gold); }
         .style-opt svg { width: 40px; flex-shrink: 0; }
+        .style-opt img { width: 48px; aspect-ratio: 5/6; object-fit: cover; flex-shrink: 0; }
         .style-opt b { display: block; font-size: 14px; }
         .style-opt small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
         .style-opt .price { display: block; margin-top: 5px; font-size: 13px; font-weight: 700; color: var(--gold); }
@@ -1242,9 +1243,9 @@
             var selFin = fins0.filter(function (f) { return f.id === sel.finishId; })[0];
             document.getElementById('d-styles').innerHTML = c.offers.map(function (x) {
                 var st = data.styles[x.door_style_id] || {}, fs = data.finishesByStyle[x.door_style_id] || [];
-                var hex = x.door_style_id === sel.styleId && selFin ? selFin.swatch_hex : (fs.length ? fs[Math.min(1, fs.length - 1)].swatch_hex : null);
+                var show = x.door_style_id === sel.styleId && selFin ? selFin : fs[Math.min(1, fs.length - 1)], hex = show ? show.swatch_hex : null, pic = show ? DL.doorPic(show.id) : '';
                 return '<button type="button" class="style-opt" data-style="' + x.door_style_id + '" aria-pressed="' + (x.door_style_id === sel.styleId) + '">' +
-                    DL.doorSvg(st.door_profile, st.drawer_profile, hex, { label: x.door_style }) +
+                    (pic ? '<img src="' + pic + '" alt="" loading="lazy" decoding="async">' : DL.doorSvg(st.door_profile, st.drawer_profile, hex, { label: x.door_style })) +
                     '<span><b>' + esc(x.door_style) + '</b><small>' + esc(st.tagline || '') + '</small>' + (x.flat != null ? '<span class="price">' + fm(x.flat) + '</span>' : '') + '</span></button>';
             }).join('');
             document.getElementById('d-style-desc').textContent = (data.styles[sel.styleId] || {}).customer_description || '';
@@ -1253,7 +1254,7 @@
             document.getElementById('d-finish-label').textContent = fin ? fin.name : '';
             document.getElementById('d-finishes').innerHTML = fins.map(function (f) {
                 return '<button type="button" class="swatch" data-finish="' + f.id + '" aria-pressed="' + (f.id === sel.finishId) + '" title="' + esc(f.name) +
-                    '" aria-label="' + esc(f.name) + '" style="background:' + esc(f.swatch_hex || '#777') + '"></button>';
+                    '" aria-label="' + esc(f.name) + '" style="background:' + DL.finishBg(f) + '"></button>';
             }).join('');
             var addBtn = document.getElementById('d-add');
             addBtn.disabled = o.soon;
@@ -1322,7 +1323,7 @@
                 done();
                 var mine = A.signed_in && A.account;
                 return DL.sample.open({
-                    finish_id: fin.id, look: look, pic: pic || '', svg: DL.doorSvg(st.door_profile, st.drawer_profile, fin.swatch_hex, { label: look }), hex: fin.swatch_hex, ask: !mine,
+                    finish_id: fin.id, look: look, pic: DL.doorPic(fin.id, 'lg') || pic || '', svg: DL.doorSvg(st.door_profile, st.drawer_profile, fin.swatch_hex, { label: look }), hex: fin.swatch_hex, ask: !mine,
                     quote: function (who, to, robot) {
                         var p = mine ? { kind: A.account.trade === 'approved' || A.account.trade === 'pending' ? 'trade' : 'home', name: A.account.name, email: A.email, phone: A.account.phone, zip: A.account.zip, business: A.account.business, website: A.account.website, license: A.account.license }
                             : { kind: 'home', name: who.name, email: who.email, phone: who.phone };
